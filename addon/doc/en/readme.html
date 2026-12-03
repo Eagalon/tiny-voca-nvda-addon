@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tiny-voca TTS</title>
+</head>
+<body>
+<h1>tiny-voca TTS</h1>
+<p>tiny-voca TTS is an NVDA synthesizer add-on that runs the tiny-voca neural
+text-to-speech model entirely on your computer. It has two American English
+voices, F2 and M2, and produces 24 kHz audio on the CPU. No network connection
+is used after installation.</p>
+
+<h2>Requirements</h2>
+<ul>
+<li>NVDA 2026.1 or later, 64-bit.</li>
+<li>Windows x64.</li>
+<li>About 116 MB of free disk space once installed. The download is about
+49 MB.</li>
+</ul>
+
+<h2>Installation</h2>
+<ol>
+<li>Open the <code>.nvda-addon</code> file, or press Enter on it in Explorer.</li>
+<li>Confirm the installation and restart NVDA.</li>
+<li>Open NVDA menu, Preferences, Settings, Speech, then choose
+<strong>tiny-voca TTS</strong> in the Synthesizer list and press OK.</li>
+</ol>
+
+<h2>Voices</h2>
+<ul>
+<li><strong>F2</strong> (Female)</li>
+<li><strong>M2</strong> (Male)</li>
+</ul>
+<p>Both voices are American English. Switching the NVDA voice also selects the
+speaker.</p>
+
+<h2>Settings</h2>
+<ul>
+<li><strong>Rate</strong>: 0 to 100. The midpoint is the model's natural pace.
+The range is about 0.6x to 1.8x.</li>
+<li><strong>Pitch</strong>: 0 to 100. The midpoint is the model's natural pitch;
+the ends are about six semitones down or up.</li>
+<li><strong>Volume</strong>: 0 to 100. Applied to the audio samples before
+playback.</li>
+</ul>
+
+<h2>How it works</h2>
+<ul>
+<li>The waveform comes from the model's official fp32 ONNX graph (opset 17,
+4.5M parameters). It runs on the CPU.</li>
+<li>Text is converted to phonemes by dizione, the model's own dictionary and
+small G2P front end, which is bundled with the add-on.</li>
+<li>Synthesis runs on a background thread, so NVDA stays responsive.</li>
+<li>Leading and trailing silence is trimmed from every sentence before
+playback, because the model otherwise adds about a quarter of a second of
+silence to each announcement.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li>English only. Other languages are pronounced with English phonemes.</li>
+<li>The training audio was synthetic, so the voice can sound slightly
+synthetic.</li>
+<li>The same text is always read the same way; there is no prosody sampling.</li>
+<li>Numbers, abbreviations and homographs depend on dizione.</li>
+<li>Audio is generated one sentence at a time; there is no streaming.</li>
+</ul>
+
+<h2>What was not verified</h2>
+<ul>
+<li>Loading inside a live NVDA session on the build host.</li>
+<li>Long-session stability.</li>
+<li>Behaviour when installed alongside other synthesizer add-ons.</li>
+</ul>
+
+<h2>Licensing</h2>
+<ul>
+<li>The add-on's own code: GNU General Public License, version 2 or later.</li>
+<li>tiny-voca model weights and ONNX graph: Apache License 2.0.</li>
+<li>dizione: Apache License 2.0.</li>
+<li>numpy: BSD 3-Clause License.</li>
+<li>onnxruntime: MIT License.</li>
+<li>The phonemizer data is derived from the CMU Pronouncing Dictionary and
+homograph data; see the <code>LICENSE.cmudict</code> and
+<code>LICENSE.homograph-data</code> files next to it.</li>
+</ul>
+
+<h2>Contact</h2>
+<ul>
+<li>Email: eagalonvoidkeeper@gmail.com</li>
+<li>Source: <a href="https://github.com/Eagalon/tiny-voca-nvda-addon">https://github.com/Eagalon/tiny-voca-nvda-addon</a></li>
+</ul>
+
+<h2>Acknowledgements</h2>
+<p>The tiny-voca model was created by Muhammed Nazeem (n4ze3m):
+<a href="https://huggingface.co/n4ze3m/tiny-voca">https://huggingface.co/n4ze3m/tiny-voca</a></p>
+</body>
+</html>

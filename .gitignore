@@ -1,0 +1,17 @@
+# Fetched payload: large and reproducible from tools/fetch_model.py and
+# tools/fetch_libs.py, so it is not committed.
+addon/synthDrivers/tinyVocaTts/model/model.onnx
+addon/synthDrivers/tinyVocaTts/model/phonemizer/
+addon/synthDrivers/tinyVocaTts/libs/
+.payload/
+dist/
+
+# Local working notes and scratch material, not part of the add-on.
+docs/
+
+
+# Build and Python leftovers
+__pycache__/
+*.pyc
+*.pyo
+.build/

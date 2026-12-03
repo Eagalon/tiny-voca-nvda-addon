@@ -1,0 +1,323 @@
+# -*- coding: utf-8 -*-
+"""Exercise the real tiny-voca driver against a stubbed NVDA.
+
+Inject stub modules into sys.modules before importing the driver, then drive
+speak(), cancel() and terminate() through their real code paths. It needs no
+live NVDA and no NVDA restart; onnxruntime and numpy come from the add-on's
+own libs/.
+
+Run from the repository root:
+
+    py -3.13 tools/stub_harness.py
+
+Exit status is 0 when every assertion passes.
+"""
+
+import array
+import os
+import sys
+import time
+import types
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SYNTH_DRIVERS = os.environ.get("TINY_VOCA_SYNTH_DRIVERS") or os.path.join(ROOT, "addon", "synthDrivers")
+
+checks = []
+
+
+def check(name, condition, detail=""):
+	checks.append((name, bool(condition), detail))
+	if not condition:
+		print("FAIL  %s %s" % (name, detail))
+
+
+# --- speech.commands ---------------------------------------------------------
+
+speech = types.ModuleType("speech")
+commands = types.ModuleType("speech.commands")
+
+
+class IndexCommand:
+	def __init__(self, index):
+		self.index = index
+
+
+class CharacterModeCommand:
+	def __init__(self, state):
+		self.state = state
+
+
+class BreakCommand:
+	def __init__(self, time=0):
+		self.time = time
+
+
+class RateCommand:
+	def __init__(self, multiplier):
+		self.multiplier = multiplier
+
+
+class VolumeCommand:
+	def __init__(self, multiplier):
+		self.multiplier = multiplier
+
+
+class LangChangeCommand:
+	def __init__(self, lang=None):
+		self.lang = lang
+
+
+for cls in (IndexCommand, CharacterModeCommand, BreakCommand, RateCommand, VolumeCommand, LangChangeCommand):
+	setattr(commands, cls.__name__, cls)
+speech.commands = commands
+sys.modules["speech"] = speech
+sys.modules["speech.commands"] = commands
+
+# --- logHandler --------------------------------------------------------------
+
+logModule = types.ModuleType("logHandler")
+
+
+class _Log:
+	def __init__(self):
+		self.errors = []
+		self.warnings = []
+
+	def debug(self, *args, **kwargs):
+		pass
+
+	def debugWarning(self, *args, **kwargs):
+		pass
+
+	def warning(self, *args, **kwargs):
+		self.warnings.append(args)
+
+	def error(self, *args, **kwargs):
+		self.errors.append(args)
+
+
+log = _Log()
+logModule.log = log
+sys.modules["logHandler"] = logModule
+
+# --- addonHandler ------------------------------------------------------------
+
+addonHandler = types.ModuleType("addonHandler")
+addonHandler.initTranslation = lambda: None
+sys.modules["addonHandler"] = addonHandler
+
+# --- nvwave ------------------------------------------------------------------
+
+nvwave = types.ModuleType("nvwave")
+
+
+class AudioPurpose:
+	SPEECH = "speech"
+	SOUNDS = "sounds"
+
+
+class WavePlayer:
+	instances = []
+
+	def __init__(self, channels, samplesPerSec, bitsPerSample, outputDevice=None, wantDucking=False, purpose=None):
+		self.feeds = []
+		self.stopped = 0
+		self.paused = []
+		self.closed = False
+		self.rate = samplesPerSec
+		WavePlayer.instances.append(self)
+
+	def feed(self, data, *args, **kwargs):
+		self.feeds.append(bytes(data))
+
+	def idle(self):
+		pass
+
+	def stop(self):
+		self.stopped += 1
+
+	def pause(self, switch):
+		self.paused.append(switch)
+
+	def close(self):
+		self.closed = True
+
+
+nvwave.WavePlayer = WavePlayer
+nvwave.AudioPurpose = AudioPurpose
+sys.modules["nvwave"] = nvwave
+
+# --- synthDriverHandler ------------------------------------------------------
+
+sdh = types.ModuleType("synthDriverHandler")
+
+
+class _Notifier:
+	def __init__(self, name):
+		self.name = name
+		self.events = []
+
+	def notify(self, **kwargs):
+		self.events.append(kwargs.get("index"))
+
+
+synthDoneSpeaking = _Notifier("done")
+synthIndexReached = _Notifier("index")
+
+
+class VoiceInfo:
+	def __init__(self, id, displayName, language=None):
+		self.id = id
+		self.displayName = displayName
+		self.language = language
+
+
+class LanguageInfo:
+	def __init__(self, id):
+		self.id = id
+
+
+class DriverSetting:
+	def __init__(self, id, displayName, availableInSettingsRing=False, **kwargs):
+		self.id = id
+		self.displayName = displayName
+
+
+class SynthDriver:
+	@classmethod
+	def VoiceSetting(cls):
+		return DriverSetting("voice", "&Voice", True)
+
+	@classmethod
+	def RateSetting(cls, minStep=1):
+		return DriverSetting("rate", "&Rate", True)
+
+	@classmethod
+	def VolumeSetting(cls, minStep=1):
+		return DriverSetting("volume", "&Volume", True)
+
+	@classmethod
+	def PitchSetting(cls, minStep=1):
+		return DriverSetting("pitch", "&Pitch", True)
+
+	def __init__(self):
+		pass
+
+
+sdh.VoiceInfo = VoiceInfo
+sdh.LanguageInfo = LanguageInfo
+sdh.DriverSetting = DriverSetting
+sdh.SynthDriver = SynthDriver
+sdh.synthDoneSpeaking = synthDoneSpeaking
+sdh.synthIndexReached = synthIndexReached
+sys.modules["synthDriverHandler"] = sdh
+
+# --- config ------------------------------------------------------------------
+
+config = types.ModuleType("config")
+config.conf = {"audio": {"outputDevice": None}, "speech": {"outputDevice": None}}
+sys.modules["config"] = config
+
+# --- the real driver ---------------------------------------------------------
+
+sys.path.insert(0, SYNTH_DRIVERS)
+import tinyVocaTts  # noqa: E402
+
+
+def waitFor(predicate, timeout=10.0):
+	deadline = time.time() + timeout
+	while time.time() < deadline:
+		if predicate():
+			return True
+		time.sleep(0.02)
+	return False
+
+
+def int16Samples(data):
+	samples = array.array("h")
+	samples.frombytes(data)
+	return samples
+
+
+def run():
+	check("check()", tinyVocaTts.SynthDriver.check())
+	driver = tinyVocaTts.SynthDriver()
+	player = WavePlayer.instances[-1]
+
+	check("voices", set(driver._get_availableVoices()) == {"en-US:F2", "en-US:M2"})
+	check("rate default", driver._get_rate() == 50)
+	check("volume default", driver._get_volume() == 100)
+	check("pitch default", driver._get_pitch() == 50)
+	check("speed midpoint", abs(driver._speed(50) - 1.0) < 1e-9)
+	check("pitch midpoint", abs(driver._pitchShift(50)) < 1e-9)
+	check("speed clamps", driver._speed(0) == tinyVocaTts._MIN_SPEED and driver._speed(100) == tinyVocaTts._MAX_SPEED)
+
+	# --- normal utterance with indexes, two voices -------------------------
+	for voice in ("en-US:F2", "en-US:M2"):
+		driver._set_voice(voice)
+		player.feeds.clear()
+		synthDoneSpeaking.events.clear()
+		synthIndexReached.events.clear()
+		driver.speak(["Hello there.", tinyVocaTts.IndexCommand(1), "Second sentence.", tinyVocaTts.IndexCommand(2)])
+		check("done %s" % voice, waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+		check("indexes %s" % voice, synthIndexReached.events == [1, 2], str(synthIndexReached.events))
+		total = sum(len(feed) for feed in player.feeds)
+		check("audio %s" % voice, total > 20000, "%d bytes" % total)
+		first = int16Samples(player.feeds[0])
+		peak = max(abs(value) for value in first) if first else 0
+		loud = [index for index, value in enumerate(first) if peak and abs(value) > peak * 0.02]
+		check("trimmed lead %s" % voice, loud and loud[0] < 0.05 * 24000, "lead=%s" % (loud[0] if loud else None))
+		check("done once %s" % voice, len(synthDoneSpeaking.events) == 1, str(synthDoneSpeaking.events))
+
+	# --- empty text still fires indexes and done --------------------------
+	synthDoneSpeaking.events.clear()
+	synthIndexReached.events.clear()
+	driver.speak([tinyVocaTts.IndexCommand(7), "   "])
+	check("empty indexes", synthIndexReached.events == [7], str(synthIndexReached.events))
+	check("empty done", synthDoneSpeaking.events == [None], str(synthDoneSpeaking.events))
+
+	# --- BreakCommand inserts a real pause --------------------------------
+	player.feeds.clear()
+	synthDoneSpeaking.events.clear()
+	driver.speak(["First part.", tinyVocaTts.BreakCommand(200), "Second part."])
+	check("break done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+	check("break fed", sum(len(feed) for feed in player.feeds) > 30000)
+
+	# --- rate, volume and pitch -------------------------------------------------
+	driver._set_rate(100)
+	driver._set_volume(0)
+	driver._set_pitch(0)
+	check("rate set", driver._get_rate() == 100)
+	check("volume set", driver._get_volume() == 0)
+	check("pitch set", driver._get_pitch() == 0)
+	driver._set_volume(100)
+	driver._set_rate(50)
+	driver._set_pitch(50)
+
+	# --- cancellation -----------------------------------------------------
+	player.feeds.clear()
+	synthDoneSpeaking.events.clear()
+	driver.speak(["This is a fairly long sentence that should be cancelled before it finishes playing."])
+	driver.cancel()
+	time.sleep(0.3)
+	check("cancel stops audio", player.stopped >= 1)
+
+	# --- character mode --------------------------------------------------
+	player.feeds.clear()
+	synthDoneSpeaking.events.clear()
+	driver.speak([tinyVocaTts.CharacterModeCommand(True), "abc"])
+	check("char mode done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+	check("char mode audio", sum(len(feed) for feed in player.feeds) > 4000)
+
+	# --- terminate -------------------------------------------------------
+	driver.terminate()
+	check("player closed", player.closed)
+	check("no log errors", not log.errors, str(log.errors))
+
+	failures = [row for row in checks if not row[1]]
+	print("\n%d/%d assertions passed" % (len(checks) - len(failures), len(checks)))
+	return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+	sys.exit(run())

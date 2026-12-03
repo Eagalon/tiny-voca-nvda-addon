@@ -1,0 +1,7 @@
+# Keep source text stable across platforms.
+* text=auto eol=lf
+
+*.onnx binary
+*.npz binary
+*.dll binary
+*.pyd binary
