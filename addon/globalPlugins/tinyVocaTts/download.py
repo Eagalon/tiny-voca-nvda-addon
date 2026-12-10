@@ -62,6 +62,7 @@ def download(pack, destination, progress=None, cancel=None):
 			if cancel is not None and cancel.is_set():
 				raise DownloadCancelled()
 			path = os.path.join(destination, entry["name"])
+			os.makedirs(os.path.dirname(path), exist_ok=True)
 			if os.path.isfile(path) and os.path.getsize(path) == entry["size"]:
 				if sha256(path) == entry["sha256"]:
 					done += entry["size"]

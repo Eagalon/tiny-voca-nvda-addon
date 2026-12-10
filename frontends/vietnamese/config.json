@@ -1,0 +1,16 @@
+{
+	"sample_rate": 24000,
+	"hop": 256,
+	"max_tokens": 512,
+	"max_frames": 3000,
+	"speakers": [
+		"Mai Anh",
+		"Quỳnh Anh",
+		"Trúc Ly"
+	],
+	"voices": [
+		"Mai Anh",
+		"Quỳnh Anh",
+		"Trúc Ly"
+	]
+}

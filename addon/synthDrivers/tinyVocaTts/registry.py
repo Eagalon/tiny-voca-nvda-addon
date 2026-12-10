@@ -146,7 +146,8 @@ def compatible(pack):
 		return True
 	meta = _readJson(os.path.join(packDir(pack), "model.json"))
 	if not meta:
-		return False
+		# A custom-engine pack may not ship model.json; its files are pinned.
+		return True
 	frontend = pack.get("frontend") or {"type": "dizione"}
 	expected = frontend.get("fingerprint")
 	if expected and meta.get("frontend_fingerprint") != expected:

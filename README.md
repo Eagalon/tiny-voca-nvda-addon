@@ -22,6 +22,8 @@ downloadable from the add-on's settings panel:
 | tiny-voca Türkçe (`oddadmix/tiny-voca-turkish`) | Turkish | 4.53M | 2 | 21.4 MB |
 | tiny-voca العربية (`oddadmix/tiny-voca-arabic-v2.1`) | Modern Standard Arabic | 4.5M | 8 | 108.9 MB |
 | tiny-voca 中文 (`songLucasXXX/tiny-voca-zh`) | Mandarin Chinese | 4.5M | 2 | 21.4 MB |
+| tiny-voca Tiếng Việt (`datmt24/tiny-voca-vi`) | Vietnamese | 4.77M | 3 | 14.3 MB |
+| tiny-voca فارسی (`oddadmix/tiny-voca-persian`) | Persian | 4.6M | 2 | 21.4 MB |
 
 Downloaded packs are stored in `%APPDATA%\nvda\tinyVocaTts\models`; every file
 is pinned by size and SHA256 in `models.json`.
@@ -34,12 +36,17 @@ Front ends per language:
 - Modern Standard Arabic: CATT diacritizer + MSA rules (downloaded with the pack).
 - Mandarin Chinese: jieba + pypinyin + cn2an (bundled), with an ONNX export of
   the original Chinese checkpoint.
+- Vietnamese: the model's deterministic rule-based Northern Vietnamese G2P
+  (downloaded with the pack; includes its English lexicon for loanwords).
+- Persian: eSpeak NG's Persian voice (bundled), mapped to the model's 41-symbol
+  inventory. The upstream ByT5 G2P is not shipped.
 
-Not included: Persian (needs a ByT5 G2P model and torch), the multilingual Indic
-model (GGUF/PyTorch only, Epitran/eSpeak stack), and the Egyptian Arabic and
-Arabic code-switching variants (forked eSpeak or CATT+dizione pipeline). Other
-Arabic sizes (micro/nano/Saudi) share the Arabic front end and can be added to
-the catalog later.
+Not included: Hindi (the 5M checkpoint uses a perbin vocoder with complex
+STFT/ISTFT and has no ONNX export) and the multilingual Indic 30M model
+(GGUF/PyTorch only, with a C++/WASM m22 front end). The Egyptian Arabic and
+Arabic code-switching variants need a forked eSpeak build or a CATT+dizione
+pipeline. Other Arabic sizes (micro/nano/Saudi) share the Arabic front end and
+can be added to the catalog later.
 
 ## Build
 
@@ -50,7 +57,7 @@ py -3.13 tools/fetch_model.py      # bundled ONNX graph, config and phonemizer
 py -3.13 tools/fetch_dizione.py    # vendored dizione source
 py -3.13 tools/fetch_libs.py       # numpy, onnxruntime, eSpeak, Chinese front-end deps
 py -3.13 tools/make_manifest.py    # render addon/manifest.ini
-py -3.13 tools/package.py          # build dist/tinyVocaTts-1.2.0.nvda-addon
+py -3.13 tools/package.py          # build dist/tinyVocaTts-1.3.0.nvda-addon
 ```
 
 The model and runtime payloads are gitignored; the fetch scripts reproduce
@@ -61,11 +68,19 @@ The Chinese ONNX is an export of the original checkpoint, not a published file.
 the model source on `PYTHONPATH`. The exported graph is attached to the GitHub
 release and pinned in `models.json` like any other pack.
 
+The Persian ONNX is also an export: `frontends/persian/export.py` is the
+model's exporter with the `voicing_gate` path added. Copy it over
+`tiny_voca/export.py` in the Persian source, then run `tools/export_fa.py`
+(torch and onnx required). Attach `tiny-voca-persian.onnx` and
+`tiny-voca-persian.json` to the release. The Vietnamese model is published on
+Hugging Face, so it needs no export.
+
 ## Validate
 
 ```powershell
 py -3.13 tools/validate.py                    # AST check + catalog schema
 py -3.13 tools/stub_harness.py                # real driver, stubbed NVDA
+py -3.13 tools/test_updates.py --online        # release-check helpers
 py -3.13 tools/verify_reference.py            # vendor WAV parity (English)
 py -3.13 tools/verify_catalog.py              # catalog hashes
 py -3.13 tools/verify_catalog.py --download micro-voca-english
@@ -73,9 +88,9 @@ py -3.13 tools/package.py                     # package structure assertions
 ```
 
 `stub_harness.py` drives the real driver through English (bundled + two packs),
-Brazilian Portuguese, Turkish, Arabic (CATT) and Chinese, including voice
-switching, indexes, break pauses, cancellation, lazy model switching and the
-bundled fallback. It does not need a live NVDA.
+Brazilian Portuguese, Turkish, Arabic (CATT), Chinese, Vietnamese and Persian,
+including voice switching, indexes, break pauses, cancellation, lazy model
+switching and the bundled fallback. It does not need a live NVDA.
 
 ## Layout
 
@@ -86,6 +101,7 @@ addon/
   globalPlugins/tinyVocaTts/
     __init__.py                    settings panel: choose and download packs
     download.py                    pinned HTTPS download and SHA256 verify
+    updates.py                     GitHub release check for the settings panel
   synthDrivers/tinyVocaTts/
     __init__.py                    SynthDriver: queue, worker, chunking
     engine.py                      ONNX session and audio shaping
@@ -98,6 +114,8 @@ addon/
     model/                         bundled model.onnx, config.json, phonemizer
     libs/                          numpy, onnxruntime, espeakng_loader, Chinese deps
 frontends/arabic/                  patched Arabic/CATT files used by the pack
+frontends/persian/                 Persian eSpeak front end and exporter
+frontends/vietnamese/              Vietnamese config used by the pack
 buildVars.py
 manifest.ini.tpl
 tools/
@@ -105,10 +123,12 @@ tools/
   fetch_dizione.py
   fetch_libs.py
   export_zh.py
+  export_fa.py
   make_manifest.py
   package.py
   validate.py
   stub_harness.py
+  test_updates.py
   verify_reference.py
   verify_catalog.py
 ```
@@ -136,6 +156,15 @@ tools/
 - Changing the model in the settings panel writes the `tinyVocaTts.model`
   config key and reloads the synthesizer. The driver also re-checks the key
   on its worker, so a change applies even without the reload.
+- Vietnamese packs set `engine: "vietnamese"` and use a different graph
+  contract: `phoneme_ids`, `tone_ids`, `syl_pos`, `voice_id`, `speed`,
+  `pitch_shift`, `pause` and a `stress` table `[1, T, 3]`, returning `audio`
+  and `durations`. Its pitch is in semitones, not log F0, and speed is clamped
+  to the model's 0.7-1.5 range.
+- Persian packs use the standard graph with an eSpeak NG front end. A pack may
+  set `gain` (Persian uses 3.0) to lift a quiet export.
+- The settings panel checks GitHub releases on a worker thread and compares the
+  latest tag with the installed version; it never blocks NVDA.
 
 ## Not verified
 
@@ -151,3 +180,7 @@ Install the built `.nvda-addon` and restart NVDA to test it.
 The add-on's own code is GPL-2.0-or-later; see `COPYING.txt`. The model packs,
 front ends, eSpeak NG, numpy, onnxruntime and the Chinese dependencies keep
 their own licenses; see `THIRD_PARTY_NOTICES.md`.
+
+The Vietnamese model and G2P are Apache-2.0; its English lexicon is derived from
+CMUdict (BSD-style). The Persian model is Apache-2.0; its eSpeak front end uses
+the bundled eSpeak NG (GPL-3.0). The upstream Persian ByT5 G2P is not shipped.

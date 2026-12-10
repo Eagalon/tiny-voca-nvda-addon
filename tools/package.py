@@ -72,6 +72,7 @@ def verify(path):
 			"synthDrivers/tinyVocaTts/libs/pypinyin/__init__.py",
 			"globalPlugins/tinyVocaTts/__init__.py",
 			"globalPlugins/tinyVocaTts/download.py",
+			"globalPlugins/tinyVocaTts/updates.py",
 			"doc/en/readme.html",
 			"doc/en/readme.md",
 		]

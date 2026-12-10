@@ -376,7 +376,7 @@ def run():
 
 		check(
 			"catalog ids",
-			{"tiny-voca", "tiny-voca-english", "micro-voca-english", "tiny-voca-ptbr", "tiny-voca-turkish", "tiny-voca-arabic", "tiny-voca-zh"}
+			{"tiny-voca", "tiny-voca-english", "micro-voca-english", "tiny-voca-ptbr", "tiny-voca-turkish", "tiny-voca-arabic", "tiny-voca-zh", "tiny-voca-vi", "tiny-voca-persian"}
 			<= {pack["id"] for pack in registry.models()},
 		)
 		for modelId in ("tiny-voca-english", "micro-voca-english"):
@@ -506,6 +506,49 @@ def run():
 			chinese.terminate()
 		else:
 			print("SKIP Chinese test: .payload/packs/tiny-voca-zh is absent")
+
+		# --- Vietnamese pack with its HN-Vocos backend -----------------
+		viSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-vi")
+		if os.path.isdir(viSource):
+			installPack("tiny-voca-vi")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-vi"
+			vietnamese = tinyVocaTts.SynthDriver()
+			viPlayer = WavePlayer.instances[-1]
+			check(
+				"vi voices",
+				set(vietnamese._get_availableVoices())
+				== {"vi-VN:Mai Anh", "vi-VN:Quỳnh Anh", "vi-VN:Trúc Ly"},
+				str(list(vietnamese._get_availableVoices())),
+			)
+			viPlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			vietnamese.speak(["Xin chào, tôi là một mô hình chuyển văn bản thành giọng nói tiếng Việt."])
+			check("vi done", waitFor(lambda: len(synthDoneSpeaking.events) == 1, 30.0))
+			check("vi audio", sum(len(feed) for feed in viPlayer.feeds) > 10000)
+			vietnamese.terminate()
+		else:
+			print("SKIP Vietnamese test: .payload/packs/tiny-voca-vi is absent")
+
+		# --- Persian pack with its eSpeak front end -------------------
+		faSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-persian")
+		if os.path.isdir(faSource):
+			installPack("tiny-voca-persian")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-persian"
+			persian = tinyVocaTts.SynthDriver()
+			faPlayer = WavePlayer.instances[-1]
+			check(
+				"fa voices",
+				set(persian._get_availableVoices()) == {"fa-IR:fa_male", "fa-IR:fa_female"},
+				str(list(persian._get_availableVoices())),
+			)
+			faPlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			persian.speak(["سلام دنیا، حال شما چطور است؟"])
+			check("fa done", waitFor(lambda: len(synthDoneSpeaking.events) == 1, 30.0))
+			check("fa audio", sum(len(feed) for feed in faPlayer.feeds) > 5000)
+			persian.terminate()
+		else:
+			print("SKIP Persian test: .payload/packs/tiny-voca-persian is absent")
 
 		config.conf["tinyVocaTts"]["model"] = "does-not-exist"
 		check("fallback", registry.activePack()["id"] == "tiny-voca")

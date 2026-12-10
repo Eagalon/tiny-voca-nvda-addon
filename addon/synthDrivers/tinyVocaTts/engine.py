@@ -67,6 +67,29 @@ class Engine:
 		})
 		return self._shapeAudio(audio[0], durations[0])
 
+	def synthesizeVietnamese(self, raw, voiceIndex, speed=1.0, pitchShift=0.0):
+		"""Vietnamese HN-Vocos graph: phoneme/tone/syllable streams in, audio out.
+
+		``pitchShift`` is in semitones here, not log F0, and the model's speed
+		range is 0.7-1.5.
+		"""
+		extra = getattr(raw, "extra", None)
+		if not extra:
+			raise ValueError("the Vietnamese front end did not return its feature streams")
+		utterance = extra["utterance"]
+		one = lambda value: np.array([value], dtype=np.float32)
+		audio, durations = self.session.run(None, {
+			"phoneme_ids": np.array([utterance.phoneme_ids], dtype=np.int64),
+			"tone_ids": np.array([utterance.tone_ids], dtype=np.int64),
+			"syl_pos": np.array([utterance.syl_pos], dtype=np.int64),
+			"voice_id": np.array([voiceIndex], dtype=np.int64),
+			"speed": one(max(0.7, min(1.5, float(speed)))),
+			"pitch_shift": one(float(pitchShift)),
+			"pause": one(1.0),
+			"stress": np.array([extra["stress"]], dtype=np.float32),
+		})
+		return self._shapeAudio(audio[0], durations[0])
+
 	def _shapeAudio(self, waveform, durations):
 		"""Trim the planned and residual silence, then fade the edges.
 

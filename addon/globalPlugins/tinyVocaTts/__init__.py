@@ -10,6 +10,7 @@
 import importlib.util
 import os
 import threading
+import webbrowser
 
 import config
 import globalPluginHandler
@@ -24,6 +25,7 @@ import addonHandler
 addonHandler.initTranslation()
 
 from . import download
+from . import updates
 
 _GLOBAL_DIR = os.path.dirname(os.path.abspath(__file__))
 _ADDON_DIR = os.path.dirname(os.path.dirname(_GLOBAL_DIR))
@@ -132,8 +134,26 @@ class ModelSettingsPanel(SettingsPanel):
 		self._status.Wrap(self._wrapWidth())
 		sHelper.addItem(self._status)
 
+		# Translators: label above the update controls
+		sHelper.addItem(wx.StaticText(self, label=_("Updates:")))
+		updateButtons = wx.BoxSizer(wx.HORIZONTAL)
+		# Translators: button that asks GitHub for the latest release
+		self._updateButton = wx.Button(self, label=_("Check for &updates"))
+		# Translators: button that opens the latest release page
+		self._releaseButton = wx.Button(self, label=_("Open release &page"))
+		self._releaseButton.Enable(False)
+		updateButtons.Add(self._updateButton, 0, wx.RIGHT, 8)
+		updateButtons.Add(self._releaseButton)
+		sHelper.addItem(updateButtons)
+		self._updateStatus = wx.StaticText(self, label="")
+		self._updateStatus.Wrap(self._wrapWidth())
+		sHelper.addItem(self._updateStatus)
+		self._releaseUrl = ""
+
 		self._downloadButton.Bind(wx.EVT_BUTTON, self._onDownload)
 		self._removeButton.Bind(wx.EVT_BUTTON, self._onRemove)
+		self._updateButton.Bind(wx.EVT_BUTTON, self._onCheckUpdates)
+		self._releaseButton.Bind(wx.EVT_BUTTON, self._onOpenRelease)
 		self._list.Bind(wx.EVT_LISTBOX, self._onSelect)
 		self.Bind(wx.EVT_WINDOW_DESTROY, self._onDestroy)
 
@@ -244,6 +264,42 @@ class ModelSettingsPanel(SettingsPanel):
 	def _onSelect(self, event):
 		self._updateDetails()
 		self._updateButtons()
+
+	def _onCheckUpdates(self, event):
+		self._updateButton.Enable(False)
+		self._releaseButton.Enable(False)
+		self._updateStatus.SetLabel(_("Checking for updates..."))
+		threading.Thread(target=self._updateWorker, daemon=True).start()
+
+	def _updateWorker(self):
+		try:
+			info = updates.latestRelease()
+		except Exception as error:
+			wx.CallAfter(self._updateDone, None, error)
+		else:
+			wx.CallAfter(self._updateDone, info, None)
+
+	def _updateDone(self, info, error):
+		if not self._alive:
+			return
+		self._updateButton.Enable(True)
+		if error is not None:
+			self._updateStatus.SetLabel(_("Could not check for updates: %s") % error)
+			return
+		current = updates.currentVersion()
+		latest = info.get("tag") or info.get("name") or ""
+		self._releaseUrl = info.get("url") or ""
+		self._releaseButton.Enable(bool(self._releaseUrl))
+		if updates.isNewer(latest, current):
+			self._updateStatus.SetLabel(
+				_("Version %s is available (you have %s).") % (latest, current)
+			)
+		else:
+			self._updateStatus.SetLabel(_("You are up to date (%s).") % current)
+
+	def _onOpenRelease(self, event):
+		if self._releaseUrl:
+			webbrowser.open(self._releaseUrl)
 
 	def _onDestroy(self, event):
 		self._alive = False

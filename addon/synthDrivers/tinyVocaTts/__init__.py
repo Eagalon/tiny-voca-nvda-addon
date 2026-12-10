@@ -144,6 +144,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._phonemizer = None
 		self._pack = None
 		self._language = "en-US"
+		self._engineType = "tiny-voca"
+		self._packGain = 1.0
 
 		self._loadModel()
 		self._warmUp()
@@ -189,6 +191,8 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._configuredId = registryModule.activeId()
 		self._pack = pack
 		self._language = registryModule.language(pack)
+		self._engineType = pack.get("engine", "tiny-voca")
+		self._packGain = max(0.0, float(pack.get("gain", 1.0) or 1.0))
 		self._phonemizer = None
 		if oldEngine is not None and oldEngine is not engine:
 			oldEngine.close()
@@ -365,7 +369,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		voice = self._catalog.voiceForName(voice.name) or self._catalog.defaultVoice
 		speed = self._speed(rate)
 		gain = max(0.0, min(100.0, float(volume))) / 100.0
-		pitchShift = self._pitchShift(pitch)
+		if self._engineType == "vietnamese":
+			pitchShift = (max(0.0, min(100.0, float(pitch))) - 50.0) / 50.0 * 4.0
+		else:
+			pitchShift = self._pitchShift(pitch)
 		pending = sorted(indexes)
 		state = {"fed": False, "gap": False}
 
@@ -405,7 +412,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		if not piece.strip():
 			return
 		try:
-			ids, stress = self._phonemizer.phonemize(piece)
+			raw = self._phonemizer.phonemizeRaw(piece)
 		except g2pModule.NothingToPronounce:
 			return
 		except Exception:
@@ -413,6 +420,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			return
 		if self._cancelled(generation):
 			return
+		ids = raw.ids
 
 		if len(ids) > self._maxTokens:
 			parts = textModule.shorter(piece, self._language)
@@ -436,7 +444,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			return
 
 		try:
-			audio = self._engine.synthesize(ids, stress, voice.index, speed, pitchShift)
+			if self._engineType == "vietnamese":
+				audio = self._engine.synthesizeVietnamese(raw, voice.index, speed, pitchShift)
+			else:
+				audio = self._engine.synthesize(ids, raw.stress, voice.index, speed, pitchShift)
 		except Exception:
 			log.error("tiny-voca: synthesis failed for %r" % (piece,), exc_info=True)
 			return
@@ -446,7 +457,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		limit = offset + len(piece)
 		while pending and pending[0][0] < limit:
 			synthIndexReached.notify(synth=self, index=pending.pop(0)[1])
-		self._feedChunk(audio, gain, state)
+		self._feedChunk(audio, gain * self._packGain, state)
 
 	def _feedChunk(self, audio, gain, state):
 		if state["fed"] and state["gap"]:

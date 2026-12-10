@@ -606,6 +606,158 @@
 			],
 			"license": "Apache-2.0",
 			"source": "https://huggingface.co/songLucasXXX/tiny-voca-zh"
+		},
+		{
+			"id": "tiny-voca-vi",
+			"language": "vi-VN",
+			"engine": "vietnamese",
+			"frontend": {
+				"type": "vietnamese",
+				"module": "g2p"
+			},
+			"name": "tiny-voca Tiếng Việt",
+			"summary": "Northern Vietnamese, three female voices",
+			"description": "A 4.77M-parameter Northern Vietnamese model with three female voices (Mai Anh, Quỳnh Anh, Trúc Ly) and an HN-Vocos waveform head. Uses the model's deterministic rule-based Vietnamese G2P.",
+			"bundled": false,
+			"repo": "datmt24/tiny-voca-vi",
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://huggingface.co/datmt24/tiny-voca-vi/resolve/main/LICENSE"
+				},
+				{
+					"path": "THIRD_PARTY_LICENSES.md",
+					"name": "THIRD_PARTY_LICENSES.md",
+					"size": 1963,
+					"sha256": "5a999da4f7b7393c07cb12506d23ba1fb57cf6d4c85ebe0e1667f1fd9809cd1d",
+					"url": "https://huggingface.co/datmt24/tiny-voca-vi/resolve/main/THIRD_PARTY_LICENSES.md"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 202,
+					"sha256": "c12637b152030a2ca87d13ebf0fa728c808017fcbc26f3e9ce07832852554c05",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.3.0/frontends/vietnamese/config.json"
+				},
+				{
+					"path": "frontend/en_lexicon.txt",
+					"name": "frontend/en_lexicon.txt",
+					"size": 750523,
+					"sha256": "91031b4b6513ab1d1746e001528bf8103c1f772eb009c01d1395039cef52ccf6",
+					"url": "https://raw.githubusercontent.com/datmt/tiny-voca-vi/870251601de9276b480d0a0d9064f70b25e3bcb1/src/tiny_voca_vi/en_lexicon.txt"
+				},
+				{
+					"path": "frontend/g2p.py",
+					"name": "frontend/g2p.py",
+					"size": 30515,
+					"sha256": "bfc5e3d0afd3de264be0e2994e409a6cd0a33beff4c59096ef3f99236bc50072",
+					"url": "https://raw.githubusercontent.com/datmt/tiny-voca-vi/870251601de9276b480d0a0d9064f70b25e3bcb1/src/tiny_voca_vi/g2p.py"
+				},
+				{
+					"path": "frontend/lexicon.py",
+					"name": "frontend/lexicon.py",
+					"size": 11652,
+					"sha256": "9cd5e6d167b0f3147d35ddef0c334c4850bac96f2b754f5e744124bfa93be7a5",
+					"url": "https://raw.githubusercontent.com/datmt/tiny-voca-vi/870251601de9276b480d0a0d9064f70b25e3bcb1/src/tiny_voca_vi/lexicon.py"
+				},
+				{
+					"path": "model.onnx",
+					"name": "model.onnx",
+					"size": 14328012,
+					"sha256": "5364cbf35cd55d7546dce91d6d48b93a67c2bd2426bd952ab267362c07b8915c",
+					"url": "https://huggingface.co/datmt24/tiny-voca-vi/resolve/main/onnx/tiny-voca-vi-v0.2.2-hnvocos-fp16.onnx"
+				}
+			],
+			"voices": [
+				{
+					"key": "Mai Anh",
+					"label": "Female"
+				},
+				{
+					"key": "Quỳnh Anh",
+					"label": "Female"
+				},
+				{
+					"key": "Trúc Ly",
+					"label": "Female"
+				}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/datmt24/tiny-voca-vi"
+		},
+		{
+			"id": "tiny-voca-persian",
+			"language": "fa-IR",
+			"engine": "tiny-voca",
+			"frontend": {
+				"type": "persian",
+				"module": "text"
+			},
+			"name": "tiny-voca فارسی",
+			"summary": "Persian, two voices",
+			"description": "A 4.6M-parameter Persian model with male and female voices. Uses eSpeak NG's Persian voice for phonemes; the upstream ByT5 G2P is not shipped.",
+			"bundled": false,
+			"repo": "oddadmix/tiny-voca-persian",
+			"gain": 3.0,
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-persian/resolve/main/LICENSE"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 677,
+					"sha256": "407f0e8737d0e40d48396db97da8bff93e43c852b1f2c128c0b2fbfb7ac30420",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-persian/resolve/main/config.json"
+				},
+				{
+					"path": "frontend/fa_normalize.py",
+					"name": "frontend/fa_normalize.py",
+					"size": 3494,
+					"sha256": "180e3998532453d990f7c4340f910fdd915e33503e424bb625a2616d8e5488e9",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.3.0/frontends/persian/fa_normalize.py"
+				},
+				{
+					"path": "frontend/text.py",
+					"name": "frontend/text.py",
+					"size": 9224,
+					"sha256": "ed69afebd0137879be7a81ec6bc6f3c0cf9f0d5721d66b145e3f2f1981f314f9",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.3.0/frontends/persian/text.py"
+				},
+				{
+					"path": "model.json",
+					"name": "model.json",
+					"size": 847,
+					"sha256": "8c1707ba544f00bbc740f72078bf798fd0cab7b81ca4afb3e15673fd8a9c4c8a",
+					"url": "https://github.com/Eagalon/tiny-voca-nvda-addon/releases/download/v1.3.0/tiny-voca-persian.json"
+				},
+				{
+					"path": "model.onnx",
+					"name": "model.onnx",
+					"size": 21364615,
+					"sha256": "d528483352ffbee98cfa1d98221cab72a6624570d831babb78fab20db599a657",
+					"url": "https://github.com/Eagalon/tiny-voca-nvda-addon/releases/download/v1.3.0/tiny-voca-persian.onnx"
+				}
+			],
+			"voices": [
+				{
+					"key": "fa_male",
+					"label": "Male"
+				},
+				{
+					"key": "fa_female",
+					"label": "Female"
+				}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/oddadmix/tiny-voca-persian"
 		}
 	]
 }

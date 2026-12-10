@@ -45,6 +45,9 @@ files are included in the download.
 | tiny-voca العربية | 4.5M | Apache-2.0 | https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1 |
 | CATT (Arabic diacritizer) | - | Apache-2.0 | https://github.com/abjadai/catt |
 | tiny-voca 中文 | 4.5M | Apache-2.0 | https://huggingface.co/songLucasXXX/tiny-voca-zh |
+| tiny-voca Tiếng Việt | 4.77M | Apache-2.0 | https://huggingface.co/datmt24/tiny-voca-vi |
+| Vietnamese G2P and English lexicon | - | Apache-2.0; lexicon derived from CMUdict (BSD-style) | https://github.com/datmt/tiny-voca-vi |
+| tiny-voca فارسی | 4.6M | Apache-2.0 | https://huggingface.co/oddadmix/tiny-voca-persian |
 
 Every downloaded file is pinned by size and SHA256 in
 `addon/synthDrivers/tinyVocaTts/models.json`.
@@ -52,13 +55,19 @@ Every downloaded file is pinned by size and SHA256 in
 The Chinese ONNX graph is an export of the original checkpoint, produced with
 the model's own exporter and the `zh` front end; see `tools/export_zh.py`.
 
+The Persian ONNX graph is an export of the original checkpoint with the
+`voicing_gate` path added to the model's exporter; see
+`frontends/persian/export.py` and `tools/export_fa.py`. The Persian pack uses the
+bundled eSpeak NG Persian voice for phonemes; the upstream ByT5 G2P
+(`mehdi-hf/persian-g2p-tiny`) is not downloaded or shipped.
+
 ## Build tools only
 
 These are not included in the add-on:
 
 - Python 3.13 (https://www.python.org).
 - pip, used by `tools/fetch_libs.py` to download the wheels.
-- torch and onnx, used only by `tools/export_zh.py`.
+- torch and onnx, used only by `tools/export_zh.py` and `tools/export_fa.py`.
 
 ## This add-on
 

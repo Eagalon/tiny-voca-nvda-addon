@@ -24,6 +24,15 @@ class NothingToPronounce(ValueError):
 	"""The text has no word, number or letter to say."""
 
 
+class RawResult:
+	"""One phonemized utterance plus any model-specific feature streams."""
+
+	def __init__(self, ids, stress, extra=None):
+		self.ids = ids
+		self.stress = stress
+		self.extra = extra
+
+
 class Phonemizer:
 	"""One loaded front end for one model pack."""
 
@@ -91,18 +100,32 @@ class Phonemizer:
 				except ValueError:
 					pass
 
-	def phonemize(self, text):
-		"""Text -> ``(ids, stress)``: two sequences of equal length.
+	def phonemizeRaw(self, text):
+		"""Text -> :class:`RawResult`.
 
-		The ids include the model's ``<bos>`` and ``<eos>`` tokens; the graph
-		expects them. Stress is 0 (none), 1 (primary) or 2 (secondary).
+		Most front ends expose ``ids`` and ``stress``. The Vietnamese front end
+		also exposes a stress-feature table and the token streams its HN-Vocos
+		graph takes; those travel in ``extra``.
 		"""
 		try:
 			if self._module is not None:
 				result = self._module.phonemize(text)
-				return result.ids, result.stress
+				extra = None
+				if hasattr(self._module, "stress_features") and hasattr(result, "phoneme_ids"):
+					extra = {
+						"utterance": result,
+						"stress": self._module.stress_features(result, 1.0),
+					}
+				ids = getattr(result, "ids", getattr(result, "phoneme_ids", None))
+				stress = getattr(result, "stress", None)
+				return RawResult(ids, stress, extra)
 			pieces = self._engine.pieces(text)
 			phones = self._symbols.tokenize(pieces)
-			return phones.ids, phones.stress
+			return RawResult(phones.ids, phones.stress)
 		except ValueError as error:
 			raise NothingToPronounce(str(error)) from error
+
+	def phonemize(self, text):
+		"""Text -> ``(ids, stress)`` for the standard tiny-voca graph."""
+		raw = self.phonemizeRaw(text)
+		return raw.ids, raw.stress
