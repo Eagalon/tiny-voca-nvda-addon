@@ -70,6 +70,10 @@ def _bundledLibs():
 with _bundledLibs():
 	import numpy as np  # noqa: E402
 	import onnxruntime  # noqa: E402,F401
+	try:
+		import espeakng_loader  # noqa: E402,F401
+	except Exception:
+		espeakng_loader = None
 
 from . import catalog as catalogModule  # noqa: E402
 from . import engine as engineModule  # noqa: E402
@@ -137,7 +141,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._engine = None
 		self._voice = None
 		self._voiceInfos = OrderedDict()
-		self._phonemizer = g2pModule.Phonemizer(registryModule.phonemizerDir())
+		self._phonemizer = None
+		self._pack = None
+		self._language = "en-US"
 
 		self._loadModel()
 		self._warmUp()
@@ -181,6 +187,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._maxTokens = max(1, min(_MAX_TOKENS, engine.maxTokens - 12))
 		self._modelId = pack["id"]
 		self._configuredId = registryModule.activeId()
+		self._pack = pack
+		self._language = registryModule.language(pack)
+		self._phonemizer = None
 		if oldEngine is not None and oldEngine is not engine:
 			oldEngine.close()
 		log.debug(
@@ -228,8 +237,19 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		except (TypeError, AttributeError):
 			return nvwave.WavePlayer(**kwargs)
 
+	def _ensurePhonemizer(self):
+		"""Load the active pack's front end on the worker, never on the UI thread."""
+		if self._phonemizer is None:
+			pack = self._pack or registryModule.activePack()
+			self._phonemizer = g2pModule.Phonemizer(pack, registryModule.packDir(pack))
+
 	def _warmUp(self):
+		frontend = (self._pack or {}).get("frontend") or {}
+		if frontend.get("type", "dizione") != "dizione":
+			# A downloaded front end may be heavy (CATT); let the worker load it.
+			return
 		try:
+			self._ensurePhonemizer()
 			ids, stress = self._phonemizer.phonemize("ready")
 			self._engine.synthesize(ids, stress, self._voice.index)
 		except Exception:
@@ -336,6 +356,12 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._ensureModel()
 		if self._cancelled(generation):
 			return
+		try:
+			self._ensurePhonemizer()
+		except Exception:
+			log.error("tiny-voca: could not load the front end", exc_info=True)
+			synthDoneSpeaking.notify(synth=self)
+			return
 		voice = self._catalog.voiceForName(voice.name) or self._catalog.defaultVoice
 		speed = self._speed(rate)
 		gain = max(0.0, min(100.0, float(volume))) / 100.0
@@ -350,7 +376,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				self._feedPause(action[1], state)
 				continue
 			_say, segment, offset = action
-			for sentence, relative in textModule.sentences(textModule.finished(segment)):
+			for sentence, relative in textModule.sentences(
+				textModule.finished(segment, self._language), self._language
+			):
 				self._read(
 					sentence,
 					offset + relative,
@@ -387,7 +415,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			return
 
 		if len(ids) > self._maxTokens:
-			parts = textModule.shorter(piece)
+			parts = textModule.shorter(piece, self._language)
 			if not parts:
 				log.warning("tiny-voca: one word is too long to speak: %r" % (piece[:40],))
 				return

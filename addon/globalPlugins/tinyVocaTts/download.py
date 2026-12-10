@@ -28,6 +28,8 @@ def sha256(path):
 
 
 def _url(pack, entry):
+	if entry.get("url"):
+		return entry["url"]
 	return BASE % (pack["repo"], entry["path"])
 
 
@@ -94,6 +96,12 @@ def download(pack, destination, progress=None, cancel=None):
 	except Exception:
 		_removePartials(destination)
 		raise
+	frontend = pack.get("frontend") or {}
+	if frontend.get("type", "dizione") != "dizione":
+		init = os.path.join(destination, "frontend", "__init__.py")
+		if not os.path.isfile(init):
+			os.makedirs(os.path.dirname(init), exist_ok=True)
+			open(init, "w", encoding="utf-8").close()
 	return destination
 
 

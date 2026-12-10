@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRIVER_DIR = os.path.join(ROOT, "addon", "synthDrivers", "tinyVocaTts")
 PLUGIN_DIR = os.path.join(ROOT, "addon", "globalPlugins", "tinyVocaTts")
 CACHE = os.path.join(ROOT, ".payload", "models")
+PACKS = os.path.join(ROOT, ".payload", "packs")
 
 
 def load(name, path):
@@ -44,7 +45,9 @@ def main():
 			continue
 		print("%s (%s)" % (pack["name"], pack["id"]))
 		for entry in pack["files"]:
-			path = os.path.join(CACHE, pack["id"], entry["path"].replace("/", os.sep))
+			path = os.path.join(PACKS, pack["id"], entry["name"].replace("/", os.sep))
+			if not os.path.isfile(path):
+				path = os.path.join(CACHE, pack["id"], entry["path"].replace("/", os.sep))
 			if not os.path.isfile(path):
 				print("  %-18s not cached" % entry["name"])
 				continue

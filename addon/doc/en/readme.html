@@ -6,18 +6,19 @@
 </head>
 <body>
 <h1>tiny-voca TTS</h1>
-<p>tiny-voca TTS is an NVDA synthesizer add-on that runs the tiny-voca neural
-text-to-speech models entirely on your computer. It bundles the original
-two-voice model and can download two eight-voice English models from its
-settings. All models produce 24 kHz audio on the CPU.</p>
+<p>tiny-voca TTS is an NVDA synthesizer add-on that runs the tiny-voca family
+of neural text-to-speech models entirely on your computer. It ships with the
+original English model and can download English, Brazilian Portuguese, Turkish,
+Modern Standard Arabic and Mandarin Chinese model packs from its settings. All
+models produce 24 kHz audio on the CPU.</p>
 
 <h2>Requirements</h2>
 <ul>
 <li>NVDA 2026.1 or later, 64-bit.</li>
 <li>Windows x64.</li>
-<li>About 116 MB of free disk space once installed; the download is about
-49 MB. Each downloaded model adds about 12 MB (micro-voca English) or 20 MB
-(tiny-voca English).</li>
+<li>About 150 MB of free disk space once installed; the download is about
+60 MB. Downloaded model packs add about 12-21 MB each, except Arabic, whose
+pack is about 109 MB because it includes the CATT diacritizer.</li>
 </ul>
 
 <h2>Installation</h2>
@@ -29,17 +30,18 @@ settings. All models produce 24 kHz audio on the CPU.</p>
 </ol>
 
 <h2>Models</h2>
-<p>The add-on ships with <strong>tiny-voca</strong>, the original model with two
-voices: <strong>F2</strong> (Female) and <strong>M2</strong> (Male).</p>
-<p>Two more English models can be downloaded from inside NVDA:</p>
-<ul>
-<li><strong>tiny-voca English</strong>: eight voices in four styles (assistant,
-news, story and promo), one female and one male each. 4.54M parameters, about
-20.4 MB.</li>
-<li><strong>micro-voca English</strong>: the same eight voices in a
-2.29M-parameter model, about 11.8 MB. Smaller and faster, with slightly lower
-quality.</li>
-</ul>
+<p>The add-on ships with <strong>tiny-voca</strong>, the original English model
+with two voices: <strong>F2</strong> (Female) and <strong>M2</strong> (Male).</p>
+<p>More packs can be downloaded from inside NVDA:</p>
+<table>
+<tr><th>Pack</th><th>Language</th><th>Voices</th><th>Download</th></tr>
+<tr><td>tiny-voca English</td><td>English</td><td>8</td><td>20.4 MB</td></tr>
+<tr><td>micro-voca English</td><td>English</td><td>8</td><td>11.8 MB</td></tr>
+<tr><td>tiny-voca pt-BR</td><td>Brazilian Portuguese</td><td>2</td><td>21.4 MB</td></tr>
+<tr><td>tiny-voca Türkçe</td><td>Turkish</td><td>2</td><td>21.4 MB</td></tr>
+<tr><td>tiny-voca العربية</td><td>Modern Standard Arabic</td><td>8</td><td>108.9 MB</td></tr>
+<tr><td>tiny-voca 中文</td><td>Mandarin Chinese</td><td>2</td><td>21.4 MB</td></tr>
+</table>
 <p>To download a model:</p>
 <ol>
 <li>Open NVDA menu, Preferences, Settings, then <strong>tiny-voca TTS</strong>.</li>
@@ -52,9 +54,25 @@ quality.</li>
 <code>%APPDATA%\nvda\tinyVocaTts\models</code>. Every file is checked against a
 pinned SHA256 before it is used. The <strong>Remove</strong> button deletes a
 downloaded model; change to another model first if it is active.</p>
-<p>Other tiny-voca variants exist for Arabic, Turkish, Portuguese and Chinese.
-They use different phoneme inventories and front ends, so they are not
-compatible with this English add-on and are not offered here.</p>
+<p>The languages and front ends are:</p>
+<ul>
+<li><strong>English</strong>: dizione, the model family's dictionary plus
+unknown-word G2P.</li>
+<li><strong>Brazilian Portuguese</strong>: dizione-ptbr, a Portuguese dictionary
+and rule-based G2P derived from the Montreal Forced Aligner dictionary.</li>
+<li><strong>Turkish</strong>: eSpeak NG's Turkish voice, mapped to the model's
+phoneme set.</li>
+<li><strong>Modern Standard Arabic</strong>: CATT diacritization followed by a
+rule-based MSA pronunciation front end.</li>
+<li><strong>Mandarin Chinese</strong>: jieba segmentation plus pypinyin initials,
+finals and tones, including third-tone sandhi and erhua.</li>
+</ul>
+<p>Other tiny-voca variants exist but are not offered here: Persian needs a ByT5
+G2P model (torch and transformers), the multilingual Indic model ships only
+GGUF/PyTorch and an Epitran/eSpeak stack, and the Egyptian Arabic and Arabic
+code-switching models need a forked eSpeak build or a CATT+dizione pipeline.
+Other Arabic sizes (micro, nano, Saudi) share the same front end and can be
+added to the catalog later; only the full eight-voice MSA model is listed.</p>
 
 <h2>Voices</h2>
 <p>The voice list depends on the selected model.</p>
@@ -64,6 +82,11 @@ compatible with this English add-on and are not offered here.</p>
 a000 (Assistant, female), am6 (Assistant, male), nf2 (News, female), nm2
 (News, male), sf1 (Story, female), sm3 (Story, male), pf4 (Promo, female), pm2
 (Promo, male).</li>
+<li><strong>tiny-voca pt-BR</strong>: F_s4 (Female), M_sm4 (Male).</li>
+<li><strong>tiny-voca Türkçe</strong>: tr_male (Male), tr_female (Female).</li>
+<li><strong>tiny-voca العربية</strong>: the same eight voice codes as the
+English packs.</li>
+<li><strong>tiny-voca 中文</strong>: F (Female), M (Male).</li>
 </ul>
 
 <h2>Settings</h2>
@@ -81,11 +104,9 @@ playback.</li>
 <ul>
 <li>The waveform comes from each model's official fp32 ONNX graph (opset 17).
 It runs on the CPU.</li>
-<li>Text is converted to phonemes by dizione, the models' own dictionary and
-small G2P front end, which is bundled with the add-on.</li>
-<li>All English packs share the bundled dizione data and the bundled numpy and
-onnxruntime runtime. A downloaded pack adds only its ONNX graph and small
-metadata files.</li>
+<li>Every pack declares its own front end in <code>models.json</code>. English
+packs use the bundled dizione data; other packs download their front-end code
+with the model (Arabic also downloads the CATT ONNX models).</li>
 <li>Synthesis runs on a background thread, so NVDA stays responsive.</li>
 <li>Leading and trailing silence is trimmed from every sentence before
 playback, because the models otherwise add about a quarter of a second of
@@ -94,11 +115,13 @@ silence to each announcement.</li>
 
 <h2>Limitations</h2>
 <ul>
-<li>English only. Other languages are pronounced with English phonemes.</li>
+<li>Each model speaks only its own language; the bundled voices are
+English.</li>
 <li>The training audio was synthetic, so the voices can sound slightly
 synthetic.</li>
 <li>The same text is always read the same way; there is no prosody sampling.</li>
-<li>Numbers, abbreviations and homographs depend on dizione.</li>
+<li>Numbers, abbreviations and homographs depend on the front end for that
+language.</li>
 <li>Audio is generated one sentence at a time; there is no streaming.</li>
 </ul>
 
@@ -114,13 +137,19 @@ synthetic.</li>
 <ul>
 <li>The add-on's own code: GNU General Public License, version 2 or later.</li>
 <li>tiny-voca, by Muhammed Nazeem (n4ze3m): Apache License 2.0.</li>
-<li>tiny-voca English and micro-voca English, by oddadmix: Apache License
-2.0.</li>
-<li>dizione: Apache License 2.0.</li>
+<li>tiny-voca English, micro-voca English, tiny-voca Arabic, micro-voca Arabic,
+nano-voca Arabic and tiny-voca Turkish, by oddadmix: Apache License 2.0.</li>
+<li>tiny-voca pt-BR, by SemFence: Apache License 2.0; its lexicon is CC BY 4.0
+(Montreal Forced Aligner dictionary).</li>
+<li>tiny-voca zh, by songLucasXXX: Apache License 2.0.</li>
+<li>dizione and dizione-ptbr: Apache License 2.0.</li>
+<li>CATT: Apache License 2.0.</li>
+<li>eSpeak NG: GNU General Public License 3.0.</li>
 <li>numpy: BSD 3-Clause License.</li>
 <li>onnxruntime: MIT License.</li>
-<li>The phonemizer data is derived from the CMU Pronouncing Dictionary and
-homograph data; see the <code>LICENSE.cmudict</code> and
+<li>jieba, pypinyin, cn2an, proces: MIT License.</li>
+<li>The English phonemizer data is derived from the CMU Pronouncing Dictionary
+and homograph data; see the <code>LICENSE.cmudict</code> and
 <code>LICENSE.homograph-data</code> files next to it.</li>
 </ul>
 
@@ -133,8 +162,11 @@ homograph data; see the <code>LICENSE.cmudict</code> and
 <h2>Acknowledgements</h2>
 <p>The original tiny-voca model was created by Muhammed Nazeem (n4ze3m):
 <a href="https://huggingface.co/n4ze3m/tiny-voca">https://huggingface.co/n4ze3m/tiny-voca</a></p>
-<p>The eight-voice English models were created by oddadmix:
-<a href="https://huggingface.co/oddadmix/tiny-voca-english">https://huggingface.co/oddadmix/tiny-voca-english</a> and
-<a href="https://huggingface.co/oddadmix/micro-voca-english">https://huggingface.co/oddadmix/micro-voca-english</a></p>
+<p>The English, Arabic and Turkish variants were created by oddadmix:
+<a href="https://huggingface.co/oddadmix">https://huggingface.co/oddadmix</a></p>
+<p>The Brazilian Portuguese model was created by SemFence:
+<a href="https://huggingface.co/semfence/tiny-voca-ptbr">https://huggingface.co/semfence/tiny-voca-ptbr</a></p>
+<p>The Chinese model was created by songLucasXXX:
+<a href="https://huggingface.co/songLucasXXX/tiny-voca-zh">https://huggingface.co/songLucasXXX/tiny-voca-zh</a></p>
 </body>
 </html>

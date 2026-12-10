@@ -3,68 +3,609 @@
 	"models": [
 		{
 			"id": "tiny-voca",
+			"language": "en-US",
+			"frontend": {
+				"type": "dizione"
+			},
 			"name": "tiny-voca",
 			"summary": "Original two-voice model (F2, M2)",
 			"description": "The original tiny-voca model: 4.5M parameters, two American English voices, F2 and M2, at 24 kHz.",
 			"bundled": true,
 			"voices": [
-				{"key": "F2", "label": "Female"},
-				{"key": "M2", "label": "Male"}
+				{
+					"key": "F2",
+					"label": "Female"
+				},
+				{
+					"key": "M2",
+					"label": "Male"
+				}
 			],
 			"license": "Apache-2.0",
 			"source": "https://huggingface.co/n4ze3m/tiny-voca"
 		},
 		{
 			"id": "tiny-voca-english",
+			"language": "en-US",
+			"frontend": {
+				"type": "dizione"
+			},
 			"name": "tiny-voca English",
 			"summary": "Eight voices in four styles",
 			"description": "A 4.54M-parameter English model with eight voices: assistant, news, story and promo styles, each with a female and a male voice. Same architecture and dizione front end as tiny-voca.",
 			"bundled": false,
 			"repo": "oddadmix/tiny-voca-english",
 			"files": [
-				{"path": "onnx/model.onnx", "name": "model.onnx", "size": 21395588, "sha256": "2c84805b5982956c35f26095d3649449bbff40f4c6a018bc1e02354c716a7adf"},
-				{"path": "config.json", "name": "config.json", "size": 748, "sha256": "837d29be7ff835d0cbf58d403b78d3b72416f773c493fef8fe782db2be5f0108"},
-				{"path": "onnx/model.json", "name": "model.json", "size": 1102, "sha256": "b9dead564033c20ecddb0effcc34a1b6c0f1d272a8593cb9fa8b4463beb1a801"},
-				{"path": "LICENSE", "name": "LICENSE", "size": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
+				{
+					"path": "onnx/model.onnx",
+					"name": "model.onnx",
+					"size": 21395588,
+					"sha256": "2c84805b5982956c35f26095d3649449bbff40f4c6a018bc1e02354c716a7adf"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 748,
+					"sha256": "837d29be7ff835d0cbf58d403b78d3b72416f773c493fef8fe782db2be5f0108"
+				},
+				{
+					"path": "onnx/model.json",
+					"name": "model.json",
+					"size": 1102,
+					"sha256": "b9dead564033c20ecddb0effcc34a1b6c0f1d272a8593cb9fa8b4463beb1a801"
+				},
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+				}
 			],
 			"voices": [
-				{"key": "a000", "label": "Assistant, female"},
-				{"key": "am6", "label": "Assistant, male"},
-				{"key": "nf2", "label": "News, female"},
-				{"key": "nm2", "label": "News, male"},
-				{"key": "sf1", "label": "Story, female"},
-				{"key": "sm3", "label": "Story, male"},
-				{"key": "pf4", "label": "Promo, female"},
-				{"key": "pm2", "label": "Promo, male"}
+				{
+					"key": "a000",
+					"label": "Assistant, female"
+				},
+				{
+					"key": "am6",
+					"label": "Assistant, male"
+				},
+				{
+					"key": "nf2",
+					"label": "News, female"
+				},
+				{
+					"key": "nm2",
+					"label": "News, male"
+				},
+				{
+					"key": "sf1",
+					"label": "Story, female"
+				},
+				{
+					"key": "sm3",
+					"label": "Story, male"
+				},
+				{
+					"key": "pf4",
+					"label": "Promo, female"
+				},
+				{
+					"key": "pm2",
+					"label": "Promo, male"
+				}
 			],
 			"license": "Apache-2.0",
 			"source": "https://huggingface.co/oddadmix/tiny-voca-english"
 		},
 		{
 			"id": "micro-voca-english",
+			"language": "en-US",
+			"frontend": {
+				"type": "dizione"
+			},
 			"name": "micro-voca English",
 			"summary": "Smaller eight-voice model",
 			"description": "A 2.29M-parameter version of tiny-voca English with the same eight voices and front end. Smaller and faster than tiny-voca English, with slightly lower quality.",
 			"bundled": false,
 			"repo": "oddadmix/micro-voca-english",
 			"files": [
-				{"path": "onnx/model.onnx", "name": "model.onnx", "size": 12393754, "sha256": "c71c7c21f93daafb4d83f9a643cf24df4465ec9f578bc0fe478c5fd3ab91783e"},
-				{"path": "config.json", "name": "config.json", "size": 747, "sha256": "a5e52e7f163512ddba33a1a678f13c23aea6c2aa32251997795af8571aca474e"},
-				{"path": "onnx/model.json", "name": "model.json", "size": 1102, "sha256": "b9dead564033c20ecddb0effcc34a1b6c0f1d272a8593cb9fa8b4463beb1a801"},
-				{"path": "LICENSE", "name": "LICENSE", "size": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
+				{
+					"path": "onnx/model.onnx",
+					"name": "model.onnx",
+					"size": 12393754,
+					"sha256": "c71c7c21f93daafb4d83f9a643cf24df4465ec9f578bc0fe478c5fd3ab91783e"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 747,
+					"sha256": "a5e52e7f163512ddba33a1a678f13c23aea6c2aa32251997795af8571aca474e"
+				},
+				{
+					"path": "onnx/model.json",
+					"name": "model.json",
+					"size": 1102,
+					"sha256": "b9dead564033c20ecddb0effcc34a1b6c0f1d272a8593cb9fa8b4463beb1a801"
+				},
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+				}
 			],
 			"voices": [
-				{"key": "a000", "label": "Assistant, female"},
-				{"key": "am6", "label": "Assistant, male"},
-				{"key": "nf2", "label": "News, female"},
-				{"key": "nm2", "label": "News, male"},
-				{"key": "sf1", "label": "Story, female"},
-				{"key": "sm3", "label": "Story, male"},
-				{"key": "pf4", "label": "Promo, female"},
-				{"key": "pm2", "label": "Promo, male"}
+				{
+					"key": "a000",
+					"label": "Assistant, female"
+				},
+				{
+					"key": "am6",
+					"label": "Assistant, male"
+				},
+				{
+					"key": "nf2",
+					"label": "News, female"
+				},
+				{
+					"key": "nm2",
+					"label": "News, male"
+				},
+				{
+					"key": "sf1",
+					"label": "Story, female"
+				},
+				{
+					"key": "sm3",
+					"label": "Story, male"
+				},
+				{
+					"key": "pf4",
+					"label": "Promo, female"
+				},
+				{
+					"key": "pm2",
+					"label": "Promo, male"
+				}
 			],
 			"license": "Apache-2.0",
 			"source": "https://huggingface.co/oddadmix/micro-voca-english"
+		},
+		{
+			"id": "tiny-voca-ptbr",
+			"language": "pt-BR",
+			"frontend": {
+				"type": "ptbr",
+				"module": "dizione_ptbr",
+				"fingerprint": "c8b278571f76e11e47cf66612f6d0470ca3a1b892c85d2091a4cf054c3367862"
+			},
+			"name": "tiny-voca pt-BR",
+			"summary": "Brazilian Portuguese, two voices",
+			"description": "A 4.5M-parameter Brazilian Portuguese model with two voices, F_s4 (female) and M_sm4 (male), using the dizione-ptbr front end.",
+			"bundled": false,
+			"repo": "semfence/tiny-voca-ptbr",
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 18657,
+					"sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+				},
+				{
+					"path": "NOTICE",
+					"name": "NOTICE",
+					"size": 484,
+					"sha256": "649ab8215fe655f00f87ac46f1f67b0f3c315f97baf56a45b9e8af1642720c94"
+				},
+				{
+					"path": "frontend/dizione_ptbr/LICENSE",
+					"name": "frontend/dizione_ptbr/LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/LICENSE"
+				},
+				{
+					"path": "frontend/dizione_ptbr/NOTICE",
+					"name": "frontend/dizione_ptbr/NOTICE",
+					"size": 521,
+					"sha256": "4bee49ec509c849d7f32385722c622669e15ee85069d8009b454d5cd0dbb0dab",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/NOTICE"
+				},
+				{
+					"path": "frontend/dizione_ptbr/__init__.py",
+					"name": "frontend/dizione_ptbr/__init__.py",
+					"size": 539,
+					"sha256": "e535f6b41c7aa5ed588779823e6335fa617c46445b8b6e0405b4bd9f2cf61406",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/__init__.py"
+				},
+				{
+					"path": "frontend/dizione_ptbr/__main__.py",
+					"name": "frontend/dizione_ptbr/__main__.py",
+					"size": 204,
+					"sha256": "b59ab1ed1cf8d8a1f2e968411108785a7075ead30fc393d038c2c69897cc5362",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/__main__.py"
+				},
+				{
+					"path": "frontend/dizione_ptbr/data/LICENSE.mfa-dictionary.md",
+					"name": "frontend/dizione_ptbr/data/LICENSE.mfa-dictionary.md",
+					"size": 1603,
+					"sha256": "dc781911ac85edede519a742e56c104199f2b6027ce51b77304e61b1a3ad2517",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/data/LICENSE.mfa-dictionary.md"
+				},
+				{
+					"path": "frontend/dizione_ptbr/data/lexicon.tsv",
+					"name": "frontend/dizione_ptbr/data/lexicon.tsv",
+					"size": 931949,
+					"sha256": "0bc25b54898d67c07a73567f4bff5438480a24256388b02c6fa8b7c4c8408e80",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/data/lexicon.tsv"
+				},
+				{
+					"path": "frontend/dizione_ptbr/data/open_table.json",
+					"name": "frontend/dizione_ptbr/data/open_table.json",
+					"size": 1609,
+					"sha256": "a0e71c7d2f4e59c7affa1aebb5241c574f9c7ec0282e81326397a54da46bd9cb",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/data/open_table.json"
+				},
+				{
+					"path": "frontend/dizione_ptbr/engine.py",
+					"name": "frontend/dizione_ptbr/engine.py",
+					"size": 7762,
+					"sha256": "8762b2a2fd96b1754bafb700dd36efd8cc22a25cbefb975ff1cc4903f3ced868",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/engine.py"
+				},
+				{
+					"path": "frontend/dizione_ptbr/g2p.py",
+					"name": "frontend/dizione_ptbr/g2p.py",
+					"size": 12029,
+					"sha256": "bf5b4608814429b088d05d4d7ffa2581c15c0ffc283c90ed65de02cc09c97cf4",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/g2p.py"
+				},
+				{
+					"path": "frontend/dizione_ptbr/normalize.py",
+					"name": "frontend/dizione_ptbr/normalize.py",
+					"size": 6766,
+					"sha256": "f468580adfcab30851ca5f53b9cae09757d83000c5e8a9672c3dbb9d79cc19ae",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/normalize.py"
+				},
+				{
+					"path": "frontend/dizione_ptbr/symbols.py",
+					"name": "frontend/dizione_ptbr/symbols.py",
+					"size": 866,
+					"sha256": "9e6610f25ad9f5c11528176fbd82009169405c691798ab1eb4254111c296f715",
+					"url": "https://raw.githubusercontent.com/SemFence/dizione-ptbr/main/src/dizione_ptbr/symbols.py"
+				},
+				{
+					"path": "onnx/model.json",
+					"name": "model.json",
+					"size": 846,
+					"sha256": "0cef74c03aa5b4d705c8ea9810ec71b053da9b33a40925dbdf880ed471120060"
+				},
+				{
+					"path": "onnx/model.onnx",
+					"name": "model.onnx",
+					"size": 21370200,
+					"sha256": "0ac1ffc83e508973513182ed79d4626556e35bcffcccd99ee066dde6d2c77e5b"
+				}
+			],
+			"voices": [
+				{
+					"key": "F_s4",
+					"label": "Female"
+				},
+				{
+					"key": "M_sm4",
+					"label": "Male"
+				}
+			],
+			"license": "Apache-2.0 AND CC-BY-4.0",
+			"source": "https://huggingface.co/semfence/tiny-voca-ptbr"
+		},
+		{
+			"id": "tiny-voca-turkish",
+			"language": "tr-TR",
+			"frontend": {
+				"type": "turkish",
+				"module": "text",
+				"fingerprint": "db34036d68a594247ad61d440cb9a45553ee6fcf1660d737846cfefb7f14192b"
+			},
+			"name": "tiny-voca Türkçe",
+			"summary": "Turkish, two voices",
+			"description": "A 4.53M-parameter Turkish model with two voices, tr_male and tr_female. Pronunciation comes from eSpeak NG's Turkish voice, mapped to the model's 39-phoneme inventory.",
+			"bundled": false,
+			"repo": "oddadmix/tiny-voca-turkish",
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 716,
+					"sha256": "471e3b74a0c898ee77bd33d8b50cbc439b502029f05e1deebd23be63a9da9d89"
+				},
+				{
+					"path": "code/tiny_voca/text.py",
+					"name": "frontend/text.py",
+					"size": 10221,
+					"sha256": "5611ef7b09dadf246ce5cce91bfffb66ff37a9daa26825b6ad1d66069b66fd5b"
+				},
+				{
+					"path": "code/tiny_voca/tr_normalize.py",
+					"name": "frontend/tr_normalize.py",
+					"size": 11423,
+					"sha256": "68d3058491afcc958f773d234fb262813c1431a87cf2f3027e4286c00a7528dc"
+				},
+				{
+					"path": "onnx/model.json",
+					"name": "model.json",
+					"size": 868,
+					"sha256": "01d198d6bb302f6afd2fbcbbe843901226a53e0a5b8a17d0994467f3cc2b2ac8"
+				},
+				{
+					"path": "onnx/model.onnx",
+					"name": "model.onnx",
+					"size": 21371959,
+					"sha256": "cd6b6e023e63e777131a095fa47dd9dc86289dbc9435ba4024aedb6679c5d346"
+				}
+			],
+			"voices": [
+				{
+					"key": "tr_male",
+					"label": "Male"
+				},
+				{
+					"key": "tr_female",
+					"label": "Female"
+				}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/oddadmix/tiny-voca-turkish"
+		},
+		{
+			"id": "tiny-voca-arabic",
+			"language": "ar-SA",
+			"frontend": {
+				"type": "arabic",
+				"module": "text",
+				"fingerprint": "8b5781d0348623398ce7ce16b5013e1ccea1ee8dd2d6e9f9f3db0398ab0d32c2"
+			},
+			"name": "tiny-voca العربية",
+			"summary": "Modern Standard Arabic, eight voices",
+			"description": "A 4.5M-parameter Modern Standard Arabic model with eight voices. Text is diacritized with CATT, then read by a rule-based MSA front end into the model's 49-symbol inventory.",
+			"bundled": false,
+			"repo": "oddadmix/tiny-voca-arabic-v2.1",
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1/resolve/main/LICENSE"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 749,
+					"sha256": "22359e75b39a748363bc2ec6e06a3c59193239cb7683b76bcd80f0d56657f848",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1/resolve/main/config.json"
+				},
+				{
+					"path": "frontend/arabic_frontend.py",
+					"name": "frontend/arabic_frontend.py",
+					"size": 14877,
+					"sha256": "4c03254c8677054b53b605c0748106efab84383e6091be180032a9870ec2dfea",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.2.0/frontends/arabic/arabic_frontend.py"
+				},
+				{
+					"path": "frontend/catt_tashkeel/LICENSE",
+					"name": "frontend/catt_tashkeel/LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/LICENSE"
+				},
+				{
+					"path": "frontend/catt_tashkeel/__init__.py",
+					"name": "frontend/catt_tashkeel/__init__.py",
+					"size": 253,
+					"sha256": "5d093cdcdfb41827b4665c5af2af58a5d41516397274d2cfc1444d5fced8b5cc",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/__init__.py"
+				},
+				{
+					"path": "frontend/catt_tashkeel/bw2ar.py",
+					"name": "frontend/catt_tashkeel/bw2ar.py",
+					"size": 4480,
+					"sha256": "1064d0adec9cb0aea33a10ad944b8e7b8b558f17fef7c145da2a534efc6c6b66",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/bw2ar.py"
+				},
+				{
+					"path": "frontend/catt_tashkeel/models.py",
+					"name": "frontend/catt_tashkeel/models.py",
+					"size": 12603,
+					"sha256": "0c222fb31bb7cc1fda91db58044e60c135cb3fb79d3301a24c69f67528db388f",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.2.0/frontends/arabic/catt_models.py"
+				},
+				{
+					"path": "frontend/catt_tashkeel/onnx_models/ed_model/decoder.onnx",
+					"name": "frontend/catt_tashkeel/onnx_models/ed_model/decoder.onnx",
+					"size": 52699358,
+					"sha256": "9ab419f6e48b25f81e08e64479fc1caa6921a88dbba9932a901fc64ce8cf1240",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/onnx_models/ed_model/decoder.onnx"
+				},
+				{
+					"path": "frontend/catt_tashkeel/onnx_models/ed_model/encoder.onnx",
+					"name": "frontend/catt_tashkeel/onnx_models/ed_model/encoder.onnx",
+					"size": 40049261,
+					"sha256": "988a91ec817bc50a7857a9851a5edd80d6a4c2f594b7ba6fea615b4ebe336590",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/onnx_models/ed_model/encoder.onnx"
+				},
+				{
+					"path": "frontend/catt_tashkeel/tokenizer.py",
+					"name": "frontend/catt_tashkeel/tokenizer.py",
+					"size": 8504,
+					"sha256": "6895f284e88971c366f72e1c34aee896659ad61e3b7737ae201ab7f25daab8cc",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/tokenizer.py"
+				},
+				{
+					"path": "frontend/catt_tashkeel/utils.py",
+					"name": "frontend/catt_tashkeel/utils.py",
+					"size": 3505,
+					"sha256": "b3c02fdc7ba2853c4e75a6a405530765930fd6c90481197fbf49543d110751d3",
+					"url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/utils.py"
+				},
+				{
+					"path": "frontend/numbers.py",
+					"name": "frontend/numbers.py",
+					"size": 2876,
+					"sha256": "6ef9592da4332184f8223a7048cc821abdea4b851e1575a29a5bd277971d91fe",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1/resolve/main/code/numbers.py"
+				},
+				{
+					"path": "frontend/text.py",
+					"name": "frontend/text.py",
+					"size": 5079,
+					"sha256": "f8f80a9e0c3550dcd7d955c2128f34c7baa88caedad174d6e6a4a3bf62cba4cc",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.2.0/frontends/arabic/text.py"
+				},
+				{
+					"path": "model.json",
+					"name": "model.json",
+					"size": 871,
+					"sha256": "e622c35c3a872633b6655da174fd20fc26572816f321678c3c379d9f8031a984",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1/resolve/main/onnx/model.json"
+				},
+				{
+					"path": "model.onnx",
+					"name": "model.onnx",
+					"size": 21374796,
+					"sha256": "5e4d26c9188345142080dd84f1382678e8ec066798bdf36607a42ad23ab2d1ca",
+					"url": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1/resolve/main/onnx/model.onnx"
+				}
+			],
+			"voices": [
+				{
+					"key": "a000",
+					"label": "Assistant, female"
+				},
+				{
+					"key": "am6",
+					"label": "Assistant, male"
+				},
+				{
+					"key": "nf2",
+					"label": "News, female"
+				},
+				{
+					"key": "nm2",
+					"label": "News, male"
+				},
+				{
+					"key": "sf1",
+					"label": "Story, female"
+				},
+				{
+					"key": "sm3",
+					"label": "Story, male"
+				},
+				{
+					"key": "pf4",
+					"label": "Promo, female"
+				},
+				{
+					"key": "pm2",
+					"label": "Promo, male"
+				}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1"
+		},
+		{
+			"id": "tiny-voca-zh",
+			"language": "zh-CN",
+			"frontend": {
+				"type": "zh",
+				"module": "text",
+				"fingerprint": "c1d3f1a39a1887a6f39691a5d687dceb97f8e3c268ab9783827027a7ec7a7543",
+				"eager": [
+					"cn2an",
+					"jieba",
+					"pypinyin"
+				],
+				"env": {
+					"TINY_VOCA_FRONTEND": "zh"
+				}
+			},
+			"name": "tiny-voca 中文",
+			"summary": "Mandarin Chinese, two voices",
+			"description": "A 4.5M-parameter Mandarin Chinese model with two voices, F (female) and M (male). Text is segmented with jieba and converted to pinyin initials and finals with pypinyin, including tone sandhi and erhua.",
+			"bundled": false,
+			"repo": "songLucasXXX/tiny-voca-zh",
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://huggingface.co/songLucasXXX/tiny-voca-zh/resolve/main/LICENSE"
+				},
+				{
+					"path": "NOTICE.md",
+					"name": "NOTICE.md",
+					"size": 441,
+					"sha256": "a8e403b17a5591b61ebcc382440b6853828dd76642eb6ea404511fcdf785e68b",
+					"url": "https://huggingface.co/songLucasXXX/tiny-voca-zh/resolve/main/NOTICE.md"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 701,
+					"sha256": "2c758bb52c4187f5a8d942111dc843ef9db764cf75611fc9c1f28598f0f88970",
+					"url": "https://github.com/Eagalon/tiny-voca-nvda-addon/releases/download/v1.2.0/tiny-voca-zh-config.json"
+				},
+				{
+					"path": "frontend/text.py",
+					"name": "frontend/text.py",
+					"size": 13430,
+					"sha256": "6c8a69ca695313c2f03338a116ec3024de58db0ec025a4a12fe930c8f3af311f",
+					"url": "https://huggingface.co/songLucasXXX/tiny-voca-zh/resolve/main/src/tiny_voca/text.py"
+				},
+				{
+					"path": "frontend/zh_text.py",
+					"name": "frontend/zh_text.py",
+					"size": 8665,
+					"sha256": "c383491c35a86eb3c9728c39242c4ef3c66087daec0b61fd1e598130eb37133c",
+					"url": "https://huggingface.co/songLucasXXX/tiny-voca-zh/resolve/main/src/tiny_voca/zh_text.py"
+				},
+				{
+					"path": "model.json",
+					"name": "model.json",
+					"size": 1544,
+					"sha256": "a6dc577f0262b935df6c263ec099d70d9118ad9481b571e25a483dc43dcc2989",
+					"url": "https://github.com/Eagalon/tiny-voca-nvda-addon/releases/download/v1.2.0/tiny-voca-zh-model.json"
+				},
+				{
+					"path": "model.onnx",
+					"name": "model.onnx",
+					"size": 21418707,
+					"sha256": "ffa53dda5faf86d056900527827ec792838ccae8712dd3296c8eca347c4bc0c6",
+					"url": "https://github.com/Eagalon/tiny-voca-nvda-addon/releases/download/v1.2.0/tiny-voca-zh.onnx"
+				}
+			],
+			"voices": [
+				{
+					"key": "F",
+					"label": "Female"
+				},
+				{
+					"key": "M",
+					"label": "Male"
+				}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/songLucasXXX/tiny-voca-zh"
 		}
 	]
 }

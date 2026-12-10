@@ -141,18 +141,28 @@ def _bundledFingerprint():
 
 
 def compatible(pack):
-	"""Whether a downloaded pack can use the bundled dizione front end."""
+	"""Whether a downloaded pack's metadata matches its declared front end."""
 	if pack.get("bundled"):
 		return True
 	meta = _readJson(os.path.join(packDir(pack), "model.json"))
 	if not meta:
 		return False
-	expected = _bundledFingerprint()
+	frontend = pack.get("frontend") or {"type": "dizione"}
+	expected = frontend.get("fingerprint")
 	if expected and meta.get("frontend_fingerprint") != expected:
 		return False
-	config = _readJson(os.path.join(bundledDir(), "config.json"))
-	vocab = (config.get("model") or {}).get("vocab_size")
+	if frontend.get("type", "dizione") == "dizione":
+		bundled = _bundledFingerprint()
+		if bundled and meta.get("frontend_fingerprint") != bundled:
+			return False
+	config = _readJson(os.path.join(packDir(pack), "config.json"))
+	inner = config.get("model") if isinstance(config.get("model"), dict) else {}
+	vocab = config.get("vocab_size") or inner.get("vocab_size")
 	return not vocab or not meta.get("symbols") or len(meta["symbols"]) == vocab
+
+
+def language(pack):
+	return pack.get("language", "en-US")
 
 
 def activeId():

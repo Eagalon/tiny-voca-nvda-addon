@@ -22,10 +22,10 @@ DESCRIPTIONS = {
 class Voice:
 	"""One built-in voice. ``index`` is the value the graph's ``voice`` input takes."""
 
-	def __init__(self, index, name, description=""):
+	def __init__(self, index, name, language=LANGUAGE, description=""):
 		self.index = index
 		self.name = name
-		self.language = LANGUAGE
+		self.language = language
 		self.description = description or DESCRIPTIONS.get(name, "")
 
 	@property
@@ -52,12 +52,14 @@ class Catalog:
 		speakers = metadata["voices"]
 		if not speakers:
 			raise ValueError("the model lists no voices")
+		language = registry.language(pack) if pack else LANGUAGE
 		labels = {
 			voice["key"]: voice.get("label", "")
 			for voice in (pack or {}).get("voices", [])
 		}
 		self.voices = [
-			Voice(index, name, labels.get(name, "")) for index, name in enumerate(speakers)
+			Voice(index, name, language, labels.get(name, ""))
+			for index, name in enumerate(speakers)
 		]
 		self.defaultVoice = self.voices[0]
 

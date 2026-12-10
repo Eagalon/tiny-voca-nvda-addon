@@ -98,6 +98,9 @@ class _Log:
 
 	def error(self, *args, **kwargs):
 		self.errors.append(args)
+		if kwargs.get("exc_info"):
+			import traceback
+			traceback.print_exc()
 
 
 log = _Log()
@@ -279,6 +282,20 @@ def installModel(modelId):
 	return target
 
 
+def installPack(modelId):
+	"""Copy a complete payload pack (model plus front end) into the user dir."""
+	source = os.path.join(ROOT, ".payload", "packs", modelId)
+	target = os.path.join(USER_CONFIG, "tinyVocaTts", "models", modelId)
+	if os.path.isdir(target):
+		shutil.rmtree(target)
+	shutil.copytree(
+		source,
+		target,
+		ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+	)
+	return target
+
+
 def run():
 	check("check()", tinyVocaTts.SynthDriver.check())
 	driver = tinyVocaTts.SynthDriver()
@@ -359,8 +376,8 @@ def run():
 
 		check(
 			"catalog ids",
-			{pack["id"] for pack in registry.models()}
-			== {"tiny-voca", "tiny-voca-english", "micro-voca-english"},
+			{"tiny-voca", "tiny-voca-english", "micro-voca-english", "tiny-voca-ptbr", "tiny-voca-turkish", "tiny-voca-arabic", "tiny-voca-zh"}
+			<= {pack["id"] for pack in registry.models()},
 		)
 		for modelId in ("tiny-voca-english", "micro-voca-english"):
 			installModel(modelId)
@@ -401,6 +418,94 @@ def run():
 		check("lazy voices", len(lazy._get_availableVoices()) == 8)
 		check("lazy audio", sum(len(feed) for feed in lazyPlayer.feeds) > 10000)
 		lazy.terminate()
+
+		# --- Portuguese pack with its own front end ---------------------
+		ptbrSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-ptbr")
+		if os.path.isdir(ptbrSource):
+			installPack("tiny-voca-ptbr")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-ptbr"
+			portuguese = tinyVocaTts.SynthDriver()
+			portuguesePlayer = WavePlayer.instances[-1]
+			check(
+				"ptbr voices",
+				set(portuguese._get_availableVoices()) == {"pt-BR:F_s4", "pt-BR:M_sm4"},
+				str(list(portuguese._get_availableVoices())),
+			)
+			portuguesePlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			portuguese.speak(["Olá! Esta é a voz da SemFence."])
+			check("ptbr done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+			check("ptbr audio", sum(len(feed) for feed in portuguesePlayer.feeds) > 20000)
+			portuguese.terminate()
+		else:
+			print("SKIP Portuguese test: .payload/packs/tiny-voca-ptbr is absent")
+
+		# --- Turkish pack with its own front end ------------------------
+		turkishSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-turkish")
+		if os.path.isdir(turkishSource):
+			installPack("tiny-voca-turkish")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-turkish"
+			turkish = tinyVocaTts.SynthDriver()
+			turkishPlayer = WavePlayer.instances[-1]
+			check(
+				"turkish voices",
+				set(turkish._get_availableVoices()) == {"tr-TR:tr_male", "tr-TR:tr_female"},
+				str(list(turkish._get_availableVoices())),
+			)
+			turkishPlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			turkish.speak(["Yarın sabah saat onda merkez ofiste toplantı var."])
+			check("turkish done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+			check("turkish audio", sum(len(feed) for feed in turkishPlayer.feeds) > 20000)
+			turkish.terminate()
+		else:
+			print("SKIP Turkish test: .payload/packs/tiny-voca-turkish is absent")
+
+		# --- Arabic pack with CATT diacritization -----------------------
+		arabicSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-arabic")
+		if os.path.isdir(arabicSource):
+			installPack("tiny-voca-arabic")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-arabic"
+			arabic = tinyVocaTts.SynthDriver()
+			arabicPlayer = WavePlayer.instances[-1]
+			arabicVoices = {
+				"ar-SA:a000", "ar-SA:am6", "ar-SA:nf2", "ar-SA:nm2",
+				"ar-SA:sf1", "ar-SA:sm3", "ar-SA:pf4", "ar-SA:pm2",
+			}
+			check(
+				"arabic voices",
+				set(arabic._get_availableVoices()) == arabicVoices,
+				str(list(arabic._get_availableVoices())),
+			)
+			arabicPlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			arabic.speak(["مرحبًا بكم في عالم الذكاء الاصطناعي."])
+			check("arabic done", waitFor(lambda: len(synthDoneSpeaking.events) == 1, 30.0))
+			check("arabic audio", sum(len(feed) for feed in arabicPlayer.feeds) > 20000)
+			arabic.terminate()
+		else:
+			print("SKIP Arabic test: .payload/packs/tiny-voca-arabic is absent")
+
+		# --- Chinese pack with the zh front end -------------------------
+		zhSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-zh")
+		if os.path.isdir(zhSource):
+			installPack("tiny-voca-zh")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-zh"
+			chinese = tinyVocaTts.SynthDriver()
+			chinesePlayer = WavePlayer.instances[-1]
+			check(
+				"zh voices",
+				set(chinese._get_availableVoices()) == {"zh-CN:F", "zh-CN:M"},
+				str(list(chinese._get_availableVoices())),
+			)
+			chinesePlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			chinese.speak(["你好，世界。"])
+			check("zh done", waitFor(lambda: len(synthDoneSpeaking.events) == 1, 30.0))
+			check("zh audio", sum(len(feed) for feed in chinesePlayer.feeds) > 10000)
+			chinese.terminate()
+		else:
+			print("SKIP Chinese test: .payload/packs/tiny-voca-zh is absent")
 
 		config.conf["tinyVocaTts"]["model"] = "does-not-exist"
 		check("fallback", registry.activePack()["id"] == "tiny-voca")
