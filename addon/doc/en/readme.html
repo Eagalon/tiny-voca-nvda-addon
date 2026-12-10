@@ -7,16 +7,17 @@
 <body>
 <h1>tiny-voca TTS</h1>
 <p>tiny-voca TTS is an NVDA synthesizer add-on that runs the tiny-voca neural
-text-to-speech model entirely on your computer. It has two American English
-voices, F2 and M2, and produces 24 kHz audio on the CPU. No network connection
-is used after installation.</p>
+text-to-speech models entirely on your computer. It bundles the original
+two-voice model and can download two eight-voice English models from its
+settings. All models produce 24 kHz audio on the CPU.</p>
 
 <h2>Requirements</h2>
 <ul>
 <li>NVDA 2026.1 or later, 64-bit.</li>
 <li>Windows x64.</li>
-<li>About 116 MB of free disk space once installed. The download is about
-49 MB.</li>
+<li>About 116 MB of free disk space once installed; the download is about
+49 MB. Each downloaded model adds about 12 MB (micro-voca English) or 20 MB
+(tiny-voca English).</li>
 </ul>
 
 <h2>Installation</h2>
@@ -27,16 +28,47 @@ is used after installation.</p>
 <strong>tiny-voca TTS</strong> in the Synthesizer list and press OK.</li>
 </ol>
 
-<h2>Voices</h2>
+<h2>Models</h2>
+<p>The add-on ships with <strong>tiny-voca</strong>, the original model with two
+voices: <strong>F2</strong> (Female) and <strong>M2</strong> (Male).</p>
+<p>Two more English models can be downloaded from inside NVDA:</p>
 <ul>
-<li><strong>F2</strong> (Female)</li>
-<li><strong>M2</strong> (Male)</li>
+<li><strong>tiny-voca English</strong>: eight voices in four styles (assistant,
+news, story and promo), one female and one male each. 4.54M parameters, about
+20.4 MB.</li>
+<li><strong>micro-voca English</strong>: the same eight voices in a
+2.29M-parameter model, about 11.8 MB. Smaller and faster, with slightly lower
+quality.</li>
 </ul>
-<p>Both voices are American English. Switching the NVDA voice also selects the
-speaker.</p>
+<p>To download a model:</p>
+<ol>
+<li>Open NVDA menu, Preferences, Settings, then <strong>tiny-voca TTS</strong>.</li>
+<li>In <strong>Model packs</strong>, select the model and press
+<strong>Download</strong>.</li>
+<li>Wait for the progress bar to finish.</li>
+<li>Choose the model in the <strong>Model</strong> list and press OK.</li>
+</ol>
+<p>Downloaded models are stored in
+<code>%APPDATA%\nvda\tinyVocaTts\models</code>. Every file is checked against a
+pinned SHA256 before it is used. The <strong>Remove</strong> button deletes a
+downloaded model; change to another model first if it is active.</p>
+<p>Other tiny-voca variants exist for Arabic, Turkish, Portuguese and Chinese.
+They use different phoneme inventories and front ends, so they are not
+compatible with this English add-on and are not offered here.</p>
+
+<h2>Voices</h2>
+<p>The voice list depends on the selected model.</p>
+<ul>
+<li><strong>tiny-voca</strong>: F2 (Female), M2 (Male).</li>
+<li><strong>tiny-voca English</strong> and <strong>micro-voca English</strong>:
+a000 (Assistant, female), am6 (Assistant, male), nf2 (News, female), nm2
+(News, male), sf1 (Story, female), sm3 (Story, male), pf4 (Promo, female), pm2
+(Promo, male).</li>
+</ul>
 
 <h2>Settings</h2>
 <ul>
+<li><strong>Model</strong>: the active model pack.</li>
 <li><strong>Rate</strong>: 0 to 100. The midpoint is the model's natural pace.
 The range is about 0.6x to 1.8x.</li>
 <li><strong>Pitch</strong>: 0 to 100. The midpoint is the model's natural pitch;
@@ -47,20 +79,23 @@ playback.</li>
 
 <h2>How it works</h2>
 <ul>
-<li>The waveform comes from the model's official fp32 ONNX graph (opset 17,
-4.5M parameters). It runs on the CPU.</li>
-<li>Text is converted to phonemes by dizione, the model's own dictionary and
+<li>The waveform comes from each model's official fp32 ONNX graph (opset 17).
+It runs on the CPU.</li>
+<li>Text is converted to phonemes by dizione, the models' own dictionary and
 small G2P front end, which is bundled with the add-on.</li>
+<li>All English packs share the bundled dizione data and the bundled numpy and
+onnxruntime runtime. A downloaded pack adds only its ONNX graph and small
+metadata files.</li>
 <li>Synthesis runs on a background thread, so NVDA stays responsive.</li>
 <li>Leading and trailing silence is trimmed from every sentence before
-playback, because the model otherwise adds about a quarter of a second of
+playback, because the models otherwise add about a quarter of a second of
 silence to each announcement.</li>
 </ul>
 
 <h2>Limitations</h2>
 <ul>
 <li>English only. Other languages are pronounced with English phonemes.</li>
-<li>The training audio was synthetic, so the voice can sound slightly
+<li>The training audio was synthetic, so the voices can sound slightly
 synthetic.</li>
 <li>The same text is always read the same way; there is no prosody sampling.</li>
 <li>Numbers, abbreviations and homographs depend on dizione.</li>
@@ -70,6 +105,7 @@ synthetic.</li>
 <h2>What was not verified</h2>
 <ul>
 <li>Loading inside a live NVDA session on the build host.</li>
+<li>Downloading a model from the settings panel inside a live NVDA session.</li>
 <li>Long-session stability.</li>
 <li>Behaviour when installed alongside other synthesizer add-ons.</li>
 </ul>
@@ -77,7 +113,9 @@ synthetic.</li>
 <h2>Licensing</h2>
 <ul>
 <li>The add-on's own code: GNU General Public License, version 2 or later.</li>
-<li>tiny-voca model weights and ONNX graph: Apache License 2.0.</li>
+<li>tiny-voca, by Muhammed Nazeem (n4ze3m): Apache License 2.0.</li>
+<li>tiny-voca English and micro-voca English, by oddadmix: Apache License
+2.0.</li>
 <li>dizione: Apache License 2.0.</li>
 <li>numpy: BSD 3-Clause License.</li>
 <li>onnxruntime: MIT License.</li>
@@ -93,7 +131,10 @@ homograph data; see the <code>LICENSE.cmudict</code> and
 </ul>
 
 <h2>Acknowledgements</h2>
-<p>The tiny-voca model was created by Muhammed Nazeem (n4ze3m):
+<p>The original tiny-voca model was created by Muhammed Nazeem (n4ze3m):
 <a href="https://huggingface.co/n4ze3m/tiny-voca">https://huggingface.co/n4ze3m/tiny-voca</a></p>
+<p>The eight-voice English models were created by oddadmix:
+<a href="https://huggingface.co/oddadmix/tiny-voca-english">https://huggingface.co/oddadmix/tiny-voca-english</a> and
+<a href="https://huggingface.co/oddadmix/micro-voca-english">https://huggingface.co/oddadmix/micro-voca-english</a></p>
 </body>
 </html>

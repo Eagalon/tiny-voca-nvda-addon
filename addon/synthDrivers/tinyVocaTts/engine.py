@@ -7,11 +7,12 @@
 #
 # This file is covered by the GNU General Public License.
 
-import json
 import os
 
 import numpy as np
 import onnxruntime as ort
+
+from . import registry
 
 SAMPLE_RATE = 24000
 #: Length of the fade applied at both ends of a chunk, in seconds.
@@ -30,13 +31,11 @@ class Engine:
 
 	def __init__(self, modelDir):
 		self.modelDir = modelDir
-		with open(os.path.join(modelDir, "config.json"), encoding="utf-8") as file:
-			config = json.load(file)
-		model = config.get("model", {})
-		self.sampleRate = int(config.get("sample_rate", model.get("sample_rate", SAMPLE_RATE)))
-		self.hop = int(config.get("hop", model.get("hop", 256)))
-		self.maxTokens = int(model.get("max_tokens", 512))
-		self.maxFrames = int(model.get("max_frames", 3000))
+		metadata = registry.readMetadata(modelDir)
+		self.sampleRate = metadata["sample_rate"]
+		self.hop = metadata["hop"]
+		self.maxTokens = metadata["max_tokens"]
+		self.maxFrames = metadata["max_frames"]
 		self._session = None
 
 	def _modelPath(self):

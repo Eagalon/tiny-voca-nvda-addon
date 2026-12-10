@@ -1,34 +1,41 @@
 # -*- coding: utf-8 -*-
-"""Static checks over the shipped driver sources.
+"""Static checks over the shipped sources.
 
 Run from the repository root:
 
     py -3.13 tools/validate.py
 
-Compiles every driver module and reports names that are used but never bound
-in that module. It is not order-sensitive and cannot catch attribute typos.
+Compiles every driver and global-plugin module and reports names that are used
+but never bound in that module. It is not order-sensitive and cannot catch
+attribute typos.
 """
 
 import ast
 import builtins
+import json
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRIVER_DIR = os.path.join(ROOT, "addon", "synthDrivers", "tinyVocaTts")
+GLOBAL_DIR = os.path.join(ROOT, "addon", "globalPlugins", "tinyVocaTts")
 
 NVDA = {
-	"nvwave", "synthDriverHandler", "logHandler", "addonHandler", "config",
+	"_", "nvwave", "synthDriverHandler", "logHandler", "addonHandler", "config",
 	"globalVars", "autoSettingsUtils", "speech", "gui", "ui", "wx",
+	"globalPluginHandler",
 }
 
 
 def sources():
-	return sorted(
-		os.path.join(DRIVER_DIR, name)
-		for name in os.listdir(DRIVER_DIR)
-		if name.endswith(".py")
-	)
+	paths = []
+	for directory in (DRIVER_DIR, GLOBAL_DIR):
+		paths.extend(
+			os.path.join(directory, name)
+			for name in os.listdir(directory)
+			if name.endswith(".py")
+		)
+	return sorted(paths)
 
 
 def check(path):
@@ -52,8 +59,25 @@ def check(path):
 		node.id for node in ast.walk(tree)
 		if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
 	}
-	missing = sorted(used - defined)
-	return missing
+	return sorted(used - defined)
+
+
+def checkCatalog():
+	path = os.path.join(DRIVER_DIR, "models.json")
+	with open(path, encoding="utf-8") as handle:
+		catalog = json.load(handle)
+	models = catalog["models"]
+	assert catalog["default"] in {model["id"] for model in models}, catalog["default"]
+	for model in models:
+		assert model.get("voices"), model["id"]
+		if model.get("bundled"):
+			continue
+		assert model.get("repo"), model["id"]
+		for entry in model.get("files") or []:
+			assert entry.get("path") and entry.get("name"), (model["id"], entry)
+			assert int(entry["size"]) > 0, (model["id"], entry)
+			assert len(entry["sha256"]) == 64, (model["id"], entry)
+	print("models.json          clean (%d packs)" % len(models))
 
 
 def main():
@@ -61,7 +85,7 @@ def main():
 	for path in sources():
 		missing = check(path)
 		status = "clean" if not missing else "MISSING %s" % missing
-		print("%-18s %s" % (os.path.basename(path), status))
+		print("%-28s %s" % (os.path.relpath(path, ROOT), status))
 		if missing:
 			failures += 1
 
@@ -72,6 +96,12 @@ def main():
 			if ("import " + name) in text:
 				print("BANNED import %s in %s" % (name, path))
 				failures += 1
+
+	try:
+		checkCatalog()
+	except Exception as error:
+		print("models.json          INVALID: %s" % error)
+		failures += 1
 
 	for relative in ("addon/manifest.ini", "addon/doc/en/readme.html", "addon/doc/en/readme.md"):
 		if not os.path.isfile(os.path.join(ROOT, relative)):

@@ -52,6 +52,8 @@ def verify(path):
 			"manifest.ini",
 			"synthDrivers/tinyVocaTts/__init__.py",
 			"synthDrivers/tinyVocaTts/engine.py",
+			"synthDrivers/tinyVocaTts/registry.py",
+			"synthDrivers/tinyVocaTts/models.json",
 			"synthDrivers/tinyVocaTts/model/model.onnx",
 			"synthDrivers/tinyVocaTts/model/config.json",
 			"synthDrivers/tinyVocaTts/model/LICENSE",
@@ -61,6 +63,8 @@ def verify(path):
 			"synthDrivers/tinyVocaTts/model/phonemizer/g2p.npz",
 			"synthDrivers/tinyVocaTts/libs/onnxruntime/capi/onnxruntime.dll",
 			"synthDrivers/tinyVocaTts/libs/numpy/__init__.py",
+			"globalPlugins/tinyVocaTts/__init__.py",
+			"globalPlugins/tinyVocaTts/download.py",
 			"doc/en/readme.html",
 			"doc/en/readme.md",
 		]

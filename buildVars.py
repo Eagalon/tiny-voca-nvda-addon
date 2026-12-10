@@ -8,10 +8,11 @@ addon_info = {
 	"addon_name": "tinyVocaTts",
 	"addon_summary": "tiny-voca TTS",
 	"addon_description": (
-		"A small, fully local two-voice English text-to-speech engine using the "
-		"tiny-voca 4.5M-parameter model (ONNX, 24 kHz, CPU)."
+		"A small, fully local English text-to-speech engine using the tiny-voca "
+		"ONNX models, with two bundled voices and two additional eight-voice "
+		"models downloadable from NVDA settings."
 	),
-	"addon_version": "1.0.0",
+	"addon_version": "1.1.0",
 	"addon_author": "eagalon <eagalonvoidkeeper@gmail.com>",
 	"addon_url": "https://github.com/Eagalon/tiny-voca-nvda-addon",
 	"addon_docFileName": "readme.html",

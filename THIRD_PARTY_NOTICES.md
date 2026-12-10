@@ -1,7 +1,7 @@
 # Third-party notices
 
-This add-on bundles the following components. The first section covers the
-parts that ship inside the `.nvda-addon`; the second covers build tools only.
+This add-on ships some components and can download two more model packs at the
+user's request. Build-only tools are listed last.
 
 ## Shipped in the add-on
 
@@ -21,6 +21,20 @@ from homograph data. Their license texts ship as
 The dizione license text ships as `dizione/LICENSE`. numpy's and
 onnxruntime's license texts ship as `libs/numpy-LICENSE.txt`,
 `libs/onnxruntime-LICENSE.txt` and `libs/onnxruntime-ThirdPartyNotices.txt`.
+
+## Downloaded at runtime
+
+These packs are not part of the `.nvda-addon`. The add-on downloads them only
+when the user presses Download in its settings, and each pack's own `LICENSE`
+file is included in the download.
+
+| Component | Parameters | License | Source |
+|---|---:|---|---|
+| tiny-voca English | 4.54M | Apache-2.0 | https://huggingface.co/oddadmix/tiny-voca-english |
+| micro-voca English | 2.29M | Apache-2.0 | https://huggingface.co/oddadmix/micro-voca-english |
+
+Every downloaded file is pinned by size and SHA256 in
+`addon/synthDrivers/tinyVocaTts/models.json`.
 
 ## Build tools only
 

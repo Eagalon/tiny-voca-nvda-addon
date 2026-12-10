@@ -33,8 +33,6 @@ addonHandler.initTranslation()
 
 _ADDON_DIR = os.path.dirname(os.path.abspath(__file__))
 LIBS_DIR = os.path.join(_ADDON_DIR, "libs")
-MODEL_DIR = os.path.join(_ADDON_DIR, "model")
-PHONEMIZER_DIR = os.path.join(MODEL_DIR, "phonemizer")
 
 SAMPLE_RATE = 24000
 #: Silence inserted between independently synthesised sentences.
@@ -76,17 +74,20 @@ with _bundledLibs():
 from . import catalog as catalogModule  # noqa: E402
 from . import engine as engineModule  # noqa: E402
 from . import g2p as g2pModule  # noqa: E402
+from . import registry as registryModule  # noqa: E402
 from . import text as textModule  # noqa: E402
 
 
 def _modelPresent():
-	required = [
-		os.path.join(MODEL_DIR, "model.onnx"),
-		os.path.join(MODEL_DIR, "config.json"),
-		os.path.join(PHONEMIZER_DIR, "lexicon.tsv"),
-		os.path.join(PHONEMIZER_DIR, "align.json"),
-	]
-	return all(os.path.isfile(path) for path in required)
+	try:
+		pack = registryModule.activePack()
+		directory = registryModule.packDir(pack)
+		return (
+			os.path.isfile(os.path.join(directory, "model.onnx"))
+			and os.path.isfile(os.path.join(registryModule.phonemizerDir(), "lexicon.tsv"))
+		)
+	except Exception:
+		return False
 
 
 class SynthDriver(synthDriverHandler.SynthDriver):
@@ -126,26 +127,19 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 
 	def __init__(self):
 		super().__init__()
-		if not _modelPresent():
-			raise RuntimeError("The tiny-voca model is missing from this add-on")
-
-		self._catalog = catalogModule.Catalog(MODEL_DIR)
-		self._engine = engineModule.Engine(MODEL_DIR)
-		self._sampleRate = self._engine.sampleRate
-		self._phonemizer = g2pModule.Phonemizer(PHONEMIZER_DIR)
-
 		self._rate = 50
 		self._volume = 100
 		self._pitch = 50
-		self._voice = self._catalog.defaultVoice
-		self._voiceInfos = OrderedDict(
-			(
-				voice.id,
-				synthDriverHandler.VoiceInfo(voice.id, voice.displayName, voice.language),
-			)
-			for voice in self._catalog.voices
-		)
+		self._sampleRate = SAMPLE_RATE
+		self._modelId = None
+		self._configuredId = None
+		self._catalog = None
+		self._engine = None
+		self._voice = None
+		self._voiceInfos = OrderedDict()
+		self._phonemizer = g2pModule.Phonemizer(registryModule.phonemizerDir())
 
+		self._loadModel()
 		self._warmUp()
 
 		self._player = self._openPlayer()
@@ -159,6 +153,53 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 			target=self._workerLoop, name="tinyVocaTts", daemon=True
 		)
 		self._worker.start()
+
+	def _loadModel(self, pack=None):
+		"""Open the selected model pack, keeping the voice by name if present."""
+		if pack is None:
+			pack = registryModule.activePack()
+		directory = registryModule.packDir(pack)
+		engine = engineModule.Engine(directory)
+		catalog = catalogModule.Catalog(directory, pack)
+		previous = self._voice
+		voice = catalog.voiceForName(previous.name) if previous is not None else None
+		if voice is None:
+			voice = catalog.defaultVoice
+		infos = OrderedDict(
+			(
+				entry.id,
+				synthDriverHandler.VoiceInfo(entry.id, entry.displayName, entry.language),
+			)
+			for entry in catalog.voices
+		)
+		oldEngine = self._engine
+		self._catalog = catalog
+		self._engine = engine
+		self._voice = voice
+		self._voiceInfos = infos
+		self._sampleRate = engine.sampleRate
+		self._maxTokens = max(1, min(_MAX_TOKENS, engine.maxTokens - 12))
+		self._modelId = pack["id"]
+		self._configuredId = registryModule.activeId()
+		if oldEngine is not None and oldEngine is not engine:
+			oldEngine.close()
+		log.debug(
+			"tiny-voca: loaded model %s (%d voices)", pack["id"], len(catalog.voices)
+		)
+
+	def _ensureModel(self):
+		"""Switch packs when the settings panel changed the configured model."""
+		configured = registryModule.activeId()
+		if configured == self._configuredId:
+			return
+		self._configuredId = configured
+		pack = registryModule.activePack()
+		if pack["id"] == self._modelId:
+			return
+		try:
+			self._loadModel(pack)
+		except Exception:
+			log.error("tiny-voca: could not switch to model %r" % (configured,), exc_info=True)
 
 	@staticmethod
 	def _outputDevice():
@@ -292,6 +333,10 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 	def _runJob(self, generation, text, indexes, breaks, voice, rate, volume, pitch):
 		if self._cancelled(generation):
 			return
+		self._ensureModel()
+		if self._cancelled(generation):
+			return
+		voice = self._catalog.voiceForName(voice.name) or self._catalog.defaultVoice
 		speed = self._speed(rate)
 		gain = max(0.0, min(100.0, float(volume))) / 100.0
 		pitchShift = self._pitchShift(pitch)
@@ -341,7 +386,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		if self._cancelled(generation):
 			return
 
-		if len(ids) > _MAX_TOKENS:
+		if len(ids) > self._maxTokens:
 			parts = textModule.shorter(piece)
 			if not parts:
 				log.warning("tiny-voca: one word is too long to speak: %r" % (piece[:40],))

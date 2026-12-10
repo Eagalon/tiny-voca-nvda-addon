@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-# Voice metadata for the tiny-voca model.
+# Voice metadata for a tiny-voca model pack.
 #
-# Everything here comes from the model repository's own config.json, so the
-# add-on does not keep a second, drift-prone copy of the model's catalogue.
+# The list of voices comes from the pack's config.json / model.json; the
+# human-readable labels come from models.json. Both are kept in the model's
+# own order, because that order is the graph's ``voice`` input.
 #
 # This file is covered by the GNU General Public License.
 
-import json
-import os
+from . import registry
 
-#: The model is American English only. Both voices carry the same tag.
+#: The model is American English only. Every bundled pack shares this tag.
 LANGUAGE = "en-US"
 
-#: The model card describes the two voices; config.json only names them.
+#: Fallback labels for the original tiny-voca voices.
 DESCRIPTIONS = {
 	"F2": "Female",
 	"M2": "Male",
@@ -22,11 +22,11 @@ DESCRIPTIONS = {
 class Voice:
 	"""One built-in voice. ``index`` is the value the graph's ``voice`` input takes."""
 
-	def __init__(self, index, name, language=LANGUAGE):
+	def __init__(self, index, name, description=""):
 		self.index = index
 		self.name = name
-		self.language = language
-		self.description = DESCRIPTIONS.get(name, "")
+		self.language = LANGUAGE
+		self.description = description or DESCRIPTIONS.get(name, "")
 
 	@property
 	def id(self):
@@ -45,19 +45,30 @@ class Voice:
 
 
 class Catalog:
-	"""The model's voices, read from its config.json."""
+	"""The voices of one model directory, read from its own metadata."""
 
-	def __init__(self, modelDir):
-		with open(os.path.join(modelDir, "config.json"), encoding="utf-8") as file:
-			config = json.load(file)
-		speakers = config.get("voices") or config.get("model", {}).get("speakers") or []
-		self.voices = [Voice(index, name) for index, name in enumerate(speakers)]
-		if not self.voices:
-			raise ValueError("config.json lists no voices")
+	def __init__(self, modelDir, pack=None):
+		metadata = registry.readMetadata(modelDir)
+		speakers = metadata["voices"]
+		if not speakers:
+			raise ValueError("the model lists no voices")
+		labels = {
+			voice["key"]: voice.get("label", "")
+			for voice in (pack or {}).get("voices", [])
+		}
+		self.voices = [
+			Voice(index, name, labels.get(name, "")) for index, name in enumerate(speakers)
+		]
 		self.defaultVoice = self.voices[0]
 
 	def voiceForId(self, voiceId):
 		for voice in self.voices:
 			if voice.id == voiceId:
+				return voice
+		return None
+
+	def voiceForName(self, name):
+		for voice in self.voices:
+			if voice.name == name:
 				return voice
 		return None

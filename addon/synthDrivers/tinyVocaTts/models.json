@@ -1,0 +1,70 @@
+{
+	"default": "tiny-voca",
+	"models": [
+		{
+			"id": "tiny-voca",
+			"name": "tiny-voca",
+			"summary": "Original two-voice model (F2, M2)",
+			"description": "The original tiny-voca model: 4.5M parameters, two American English voices, F2 and M2, at 24 kHz.",
+			"bundled": true,
+			"voices": [
+				{"key": "F2", "label": "Female"},
+				{"key": "M2", "label": "Male"}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/n4ze3m/tiny-voca"
+		},
+		{
+			"id": "tiny-voca-english",
+			"name": "tiny-voca English",
+			"summary": "Eight voices in four styles",
+			"description": "A 4.54M-parameter English model with eight voices: assistant, news, story and promo styles, each with a female and a male voice. Same architecture and dizione front end as tiny-voca.",
+			"bundled": false,
+			"repo": "oddadmix/tiny-voca-english",
+			"files": [
+				{"path": "onnx/model.onnx", "name": "model.onnx", "size": 21395588, "sha256": "2c84805b5982956c35f26095d3649449bbff40f4c6a018bc1e02354c716a7adf"},
+				{"path": "config.json", "name": "config.json", "size": 748, "sha256": "837d29be7ff835d0cbf58d403b78d3b72416f773c493fef8fe782db2be5f0108"},
+				{"path": "onnx/model.json", "name": "model.json", "size": 1102, "sha256": "b9dead564033c20ecddb0effcc34a1b6c0f1d272a8593cb9fa8b4463beb1a801"},
+				{"path": "LICENSE", "name": "LICENSE", "size": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
+			],
+			"voices": [
+				{"key": "a000", "label": "Assistant, female"},
+				{"key": "am6", "label": "Assistant, male"},
+				{"key": "nf2", "label": "News, female"},
+				{"key": "nm2", "label": "News, male"},
+				{"key": "sf1", "label": "Story, female"},
+				{"key": "sm3", "label": "Story, male"},
+				{"key": "pf4", "label": "Promo, female"},
+				{"key": "pm2", "label": "Promo, male"}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/oddadmix/tiny-voca-english"
+		},
+		{
+			"id": "micro-voca-english",
+			"name": "micro-voca English",
+			"summary": "Smaller eight-voice model",
+			"description": "A 2.29M-parameter version of tiny-voca English with the same eight voices and front end. Smaller and faster than tiny-voca English, with slightly lower quality.",
+			"bundled": false,
+			"repo": "oddadmix/micro-voca-english",
+			"files": [
+				{"path": "onnx/model.onnx", "name": "model.onnx", "size": 12393754, "sha256": "c71c7c21f93daafb4d83f9a643cf24df4465ec9f578bc0fe478c5fd3ab91783e"},
+				{"path": "config.json", "name": "config.json", "size": 747, "sha256": "a5e52e7f163512ddba33a1a678f13c23aea6c2aa32251997795af8571aca474e"},
+				{"path": "onnx/model.json", "name": "model.json", "size": 1102, "sha256": "b9dead564033c20ecddb0effcc34a1b6c0f1d272a8593cb9fa8b4463beb1a801"},
+				{"path": "LICENSE", "name": "LICENSE", "size": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
+			],
+			"voices": [
+				{"key": "a000", "label": "Assistant, female"},
+				{"key": "am6", "label": "Assistant, male"},
+				{"key": "nf2", "label": "News, female"},
+				{"key": "nm2", "label": "News, male"},
+				{"key": "sf1", "label": "Story, female"},
+				{"key": "sm3", "label": "Story, male"},
+				{"key": "pf4", "label": "Promo, female"},
+				{"key": "pm2", "label": "Promo, male"}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/oddadmix/micro-voca-english"
+		}
+	]
+}

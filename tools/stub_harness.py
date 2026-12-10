@@ -15,12 +15,16 @@ Exit status is 0 when every assertion passes.
 
 import array
 import os
+import shutil
 import sys
+import tempfile
 import time
 import types
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYNTH_DRIVERS = os.environ.get("TINY_VOCA_SYNTH_DRIVERS") or os.path.join(ROOT, "addon", "synthDrivers")
+PAYLOAD = os.path.join(ROOT, ".payload", "models")
+USER_CONFIG = tempfile.mkdtemp(prefix="tinyvoca-test-")
 
 checks = []
 
@@ -214,9 +218,27 @@ sys.modules["synthDriverHandler"] = sdh
 
 # --- config ------------------------------------------------------------------
 
+class _Conf(dict):
+	"""A dict that also carries ConfigManager's ``spec`` attribute."""
+
+	def __init__(self, *args, **kwargs):
+		super().__init__(*args, **kwargs)
+		self.spec = {}
+
+
 config = types.ModuleType("config")
-config.conf = {"audio": {"outputDevice": None}, "speech": {"outputDevice": None}}
+config.conf = _Conf({
+	"audio": {"outputDevice": None},
+	"speech": {"outputDevice": None},
+	"tinyVocaTts": {"model": "tiny-voca"},
+})
 sys.modules["config"] = config
+
+# --- globalVars --------------------------------------------------------------
+
+globalVars = types.ModuleType("globalVars")
+globalVars.appArgs = types.SimpleNamespace(configPath=USER_CONFIG)
+sys.modules["globalVars"] = globalVars
 
 # --- the real driver ---------------------------------------------------------
 
@@ -237,6 +259,24 @@ def int16Samples(data):
 	samples = array.array("h")
 	samples.frombytes(data)
 	return samples
+
+
+def installModel(modelId):
+	"""Place a downloaded pack where the registry expects it."""
+	source = os.path.join(PAYLOAD, modelId)
+	target = os.path.join(USER_CONFIG, "tinyVocaTts", "models", modelId)
+	os.makedirs(target, exist_ok=True)
+	for remote, local in (
+		("onnx/model.onnx", "model.onnx"),
+		("config.json", "config.json"),
+		("onnx/model.json", "model.json"),
+		("LICENSE", "LICENSE"),
+	):
+		shutil.copyfile(
+			os.path.join(source, remote.replace("/", os.sep)),
+			os.path.join(target, local),
+		)
+	return target
 
 
 def run():
@@ -312,6 +352,62 @@ def run():
 	# --- terminate -------------------------------------------------------
 	driver.terminate()
 	check("player closed", player.closed)
+
+	# --- model packs ------------------------------------------------------
+	if os.path.isdir(PAYLOAD):
+		import tinyVocaTts.registry as registry
+
+		check(
+			"catalog ids",
+			{pack["id"] for pack in registry.models()}
+			== {"tiny-voca", "tiny-voca-english", "micro-voca-english"},
+		)
+		for modelId in ("tiny-voca-english", "micro-voca-english"):
+			installModel(modelId)
+			check("%s installed" % modelId, registry.isInstalled(registry.find(modelId)))
+
+		config.conf["tinyVocaTts"]["model"] = "tiny-voca-english"
+		english = tinyVocaTts.SynthDriver()
+		englishPlayer = WavePlayer.instances[-1]
+		check("english voices", len(english._get_availableVoices()) == 8)
+		check("english voice id", english._get_voice() == "en-US:a000")
+		englishPlayer.feeds.clear()
+		synthDoneSpeaking.events.clear()
+		english.speak(["Hello from the eight voice model."])
+		check("english done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+		check("english audio", sum(len(feed) for feed in englishPlayer.feeds) > 20000)
+		english.terminate()
+
+		config.conf["tinyVocaTts"]["model"] = "micro-voca-english"
+		micro = tinyVocaTts.SynthDriver()
+		microPlayer = WavePlayer.instances[-1]
+		check("micro voices", len(micro._get_availableVoices()) == 8)
+		microPlayer.feeds.clear()
+		synthDoneSpeaking.events.clear()
+		micro.speak(["Hello from the micro model."])
+		check("micro done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+		check("micro audio", sum(len(feed) for feed in microPlayer.feeds) > 20000)
+		micro.terminate()
+
+		config.conf["tinyVocaTts"]["model"] = "tiny-voca"
+		lazy = tinyVocaTts.SynthDriver()
+		lazyPlayer = WavePlayer.instances[-1]
+		check("default voices", len(lazy._get_availableVoices()) == 2)
+		config.conf["tinyVocaTts"]["model"] = "tiny-voca-english"
+		lazyPlayer.feeds.clear()
+		synthDoneSpeaking.events.clear()
+		lazy.speak(["Switching models on the worker."])
+		check("lazy done", waitFor(lambda: len(synthDoneSpeaking.events) == 1))
+		check("lazy voices", len(lazy._get_availableVoices()) == 8)
+		check("lazy audio", sum(len(feed) for feed in lazyPlayer.feeds) > 10000)
+		lazy.terminate()
+
+		config.conf["tinyVocaTts"]["model"] = "does-not-exist"
+		check("fallback", registry.activePack()["id"] == "tiny-voca")
+		config.conf["tinyVocaTts"]["model"] = "tiny-voca"
+	else:
+		print("SKIP model-pack tests: .payload/models is absent")
+
 	check("no log errors", not log.errors, str(log.errors))
 
 	failures = [row for row in checks if not row[1]]
