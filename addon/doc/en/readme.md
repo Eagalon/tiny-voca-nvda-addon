@@ -3,8 +3,8 @@
 tiny-voca TTS is an NVDA synthesizer add-on that runs the tiny-voca family of
 neural text-to-speech models entirely on your computer. It ships with the
 original English model and can download English, Brazilian Portuguese, Turkish,
-Modern Standard Arabic, Mandarin Chinese, Vietnamese and Persian model packs
-from its settings. All models produce 24 kHz audio on the CPU.
+Modern Standard Arabic, Mandarin Chinese, Vietnamese, Persian and Indic model
+packs from its settings. All models produce 24 kHz audio on the CPU.
 
 ## Requirements
 
@@ -12,7 +12,8 @@ from its settings. All models produce 24 kHz audio on the CPU.
 - Windows x64.
 - About 150 MB of free disk space once installed; the download is about 60 MB.
   Downloaded model packs add about 12-21 MB each, except Arabic, whose pack is
-  about 109 MB because it includes the CATT diacritizer.
+  about 109 MB because it includes the CATT diacritizer, and Indic, whose pack
+  is about 43 MB because it includes a C++ engine and a 39 MB q8 GGUF model.
 
 ## Installation
 
@@ -38,6 +39,7 @@ More packs can be downloaded from inside NVDA:
 | tiny-voca 中文 | Mandarin Chinese | 2 | 21.4 MB |
 | tiny-voca Tiếng Việt | Vietnamese | 3 | 14.3 MB |
 | tiny-voca فارسی | Persian | 2 | 21.4 MB |
+| tiny-voca Indic | 14 Indic languages | 14 | ~43 MB |
 
 To download a model:
 
@@ -64,13 +66,14 @@ The languages and front ends are:
   with its English lexicon for loanwords.
 - **Persian**: eSpeak NG's Persian voice, mapped to the model's phoneme set. The
   upstream ByT5 G2P is not shipped.
+- **Indic 30M**: the model's native C++/GGUF engine and m22 front end. The
+  add-on normalizes numbers, dates and money with the model's Python normalizer.
 
-Hindi is not offered: the 5M checkpoint uses a perbin vocoder with complex
-STFT/ISTFT and has no ONNX export. The multilingual Indic 30M model ships only
-as GGUF/PyTorch with a C++/WASM m22 front end. The Egyptian Arabic and Arabic
-code-switching models need a forked eSpeak build or a CATT+dizione pipeline.
-Other Arabic sizes (micro, nano, Saudi) share the same front end and can be
-added to the catalog later; only the full eight-voice MSA model is listed.
+The smaller Hindi 5M model is not included; the Indic pack's `hi_f` covers Hindi
+along with the other 13 voices. The Egyptian Arabic and Arabic code-switching
+models need a forked eSpeak build or a CATT+dizione pipeline. Other Arabic sizes
+(micro, nano, Saudi) share the same front end and can be added to the catalog
+later; only the full eight-voice MSA model is listed.
 
 ## Voices
 
@@ -87,6 +90,10 @@ The voice list depends on the selected model.
 - **tiny-voca Tiếng Việt**: Mai Anh, Quỳnh Anh, Trúc Ly (all female, Northern
   Vietnamese).
 - **tiny-voca فارسی**: fa_male (Male), fa_female (Female).
+- **tiny-voca Indic**: hi_f (Hindi), bn_f (Bengali), ur_f (Urdu), or_f (Odia),
+  ta_f (Tamil), kn_f (Kannada), te_f (Telugu), ml_f (Malayalam), sa_f
+  (Sanskrit), sd_f (Sindhi), mni_f (Manipuri), pa_f (Punjabi), mr_f (Marathi),
+  gu_f (Gujarati). All female.
 
 ## Settings
 
@@ -94,7 +101,8 @@ The voice list depends on the selected model.
 - **Rate**: 0 to 100. The midpoint is the model's natural pace. The range is
   about 0.6x to 1.8x.
 - **Pitch**: 0 to 100. The midpoint is the model's natural pitch; the ends are
-  about six semitones down or up.
+  about six semitones down or up. The Indic pack ignores this setting because
+  its native engine does not expose pitch.
 - **Volume**: 0 to 100. Applied to the audio samples before playback.
 - **Check for updates**: asks GitHub for the latest release and compares it with
   the installed version.
@@ -103,16 +111,21 @@ The voice list depends on the selected model.
 
 ## How it works
 
-- The waveform comes from each model's official fp32 ONNX graph (opset 17).
-  It runs on the CPU.
+- Most packs' waveforms come from each model's official fp32 ONNX graph (opset
+  17). The Indic pack uses the model's native C++/GGUF engine instead. Both run
+  on the CPU.
 - Every pack declares its own front end in `models.json`. English packs use the
   bundled dizione data; other packs download their front-end code with the
   model (Arabic also downloads the CATT ONNX models). Persian uses the bundled
-  eSpeak NG Persian voice, and Vietnamese downloads its rule-based G2P with the
-  pack.
+  eSpeak NG Persian voice, Vietnamese downloads its rule-based G2P with the
+  pack, and Indic uses the engine's m22 front end plus the model's Python
+  number/date normalizer.
 - The Vietnamese pack uses a second graph contract (HN-Vocos): phoneme, tone
   and syllable-position streams plus a per-token stress table. The driver
   selects it from the pack's `engine` field.
+- The Indic pack starts `tts_m14.exe` as a local server on 127.0.0.1 and posts
+  normalized sentences to `/speak`; the returned 16-bit WAV is converted to
+  samples. Its 14 voices carry their own language tags.
 - The update check runs on a background thread and only reads the public
   GitHub releases API; it sends no text and no identifiers.
 - Synthesis runs on a background thread, so NVDA stays responsive.
@@ -149,6 +162,9 @@ The voice list depends on the selected model.
   License 2.0 and its English lexicon is derived from CMUdict (BSD-style).
 - tiny-voca فارسی, by oddadmix: Apache License 2.0. The upstream ByT5 G2P is
   not shipped.
+- tiny-voca Indic 30M, by RL10x: Apache License 2.0; its native engine is
+  Apache License 2.0 and statically links ggml and cpp-httplib (MIT); its
+  normalizer is Apache License 2.0 and uses indic-numtowords (MIT).
 - dizione and dizione-ptbr: Apache License 2.0.
 - CATT: Apache License 2.0.
 - eSpeak NG: GNU General Public License 3.0.
@@ -183,3 +199,6 @@ https://huggingface.co/datmt24/tiny-voca-vi
 
 The Persian model was created by oddadmix:
 https://huggingface.co/oddadmix/tiny-voca-persian
+
+The Indic model and its native C++/GGUF engine were created by RL10x:
+https://huggingface.co/RL10x/tiny-voca-indic-30m

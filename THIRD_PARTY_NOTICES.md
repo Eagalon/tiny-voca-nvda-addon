@@ -17,6 +17,7 @@ request. Build-only tools are listed last.
 | pypinyin | 0.55.0 | MIT | https://github.com/mozillazg/python-pinyin |
 | cn2an | 0.5.24 | MIT | https://github.com/AterCatt/cn2an |
 | proces | 0.1.7 | MIT | https://pypi.org/project/proces/ |
+| indic-numtowords (`libs/indic_numtowords/`) | 1.1.0 | MIT | https://github.com/AI4Bharat/indic-numtowords |
 
 The model's phonemizer data is derived from the CMU Pronouncing Dictionary and
 from homograph data. Their license texts ship as
@@ -27,7 +28,8 @@ The dizione license text ships as `dizione/LICENSE`. numpy's and onnxruntime's
 license texts ship as `libs/numpy-LICENSE.txt`, `libs/onnxruntime-LICENSE.txt`
 and `libs/onnxruntime-ThirdPartyNotices.txt`. eSpeak NG's text ships as
 `libs/espeakng-COPYING.txt`; the pure-Python dependencies' license files are
-copied next to them in `libs/` when their wheels provide one.
+copied next to them in `libs/` when their wheels provide one, including
+`libs/indic-numtowords-LICENSE.txt`.
 
 ## Downloaded at runtime
 
@@ -48,6 +50,9 @@ files are included in the download.
 | tiny-voca Tiếng Việt | 4.77M | Apache-2.0 | https://huggingface.co/datmt24/tiny-voca-vi |
 | Vietnamese G2P and English lexicon | - | Apache-2.0; lexicon derived from CMUdict (BSD-style) | https://github.com/datmt/tiny-voca-vi |
 | tiny-voca فارسی | 4.6M | Apache-2.0 | https://huggingface.co/oddadmix/tiny-voca-persian |
+| tiny-voca Indic 30M | 29.5M | Apache-2.0 | https://huggingface.co/RL10x/tiny-voca-indic-30m |
+| `tts_m14.exe` (native C++/GGUF engine) | - | Apache-2.0; statically links ggml and cpp-httplib (MIT) | https://huggingface.co/RL10x/tiny-voca-indic-30m |
+| Indic normalizer (`indic_text`) | - | Apache-2.0 | https://huggingface.co/RL10x/tiny-voca-indic-30m |
 
 Every downloaded file is pinned by size and SHA256 in
 `addon/synthDrivers/tinyVocaTts/models.json`.
@@ -61,6 +66,13 @@ The Persian ONNX graph is an export of the original checkpoint with the
 bundled eSpeak NG Persian voice for phonemes; the upstream ByT5 G2P
 (`mehdi-hf/persian-g2p-tiny`) is not downloaded or shipped.
 
+The Indic 30M pack runs the model's native `tts_m14.exe` (built from the
+repository's `cpp/` with `tools/build_indic.py`) against
+`tts_indic_30m_q8_0.gguf`. The engine embeds ggml v0.29.0 and cpp-httplib, both
+MIT; its `NOTICE` file is included in the pack. Numbers and dates are expanded
+by the downloaded `indic_text` normalizer, which uses `indic-numtowords` (MIT,
+shipped in the add-on's `libs/`).
+
 ## Build tools only
 
 These are not included in the add-on:
@@ -68,6 +80,8 @@ These are not included in the add-on:
 - Python 3.13 (https://www.python.org).
 - pip, used by `tools/fetch_libs.py` to download the wheels.
 - torch and onnx, used only by `tools/export_zh.py` and `tools/export_fa.py`.
+- Visual Studio 2022 C++ tools, CMake and Ninja, used only by `tools/build_indic.py`.
+- ggml v0.29.0, fetched by CMake while building the Indic engine.
 
 ## This add-on
 

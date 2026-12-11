@@ -53,12 +53,21 @@ class Catalog:
 		if not speakers:
 			raise ValueError("the model lists no voices")
 		language = registry.language(pack) if pack else LANGUAGE
-		labels = {
-			voice["key"]: voice.get("label", "")
+		packVoices = {
+			voice["key"]: voice
 			for voice in (pack or {}).get("voices", [])
 		}
+		labels = {
+			key: voice.get("label", "")
+			for key, voice in packVoices.items()
+		}
 		self.voices = [
-			Voice(index, name, language, labels.get(name, ""))
+			Voice(
+				index,
+				name,
+				(packVoices.get(name) or {}).get("language") or language,
+				labels.get(name, ""),
+			)
 			for index, name in enumerate(speakers)
 		]
 		self.defaultVoice = self.voices[0]

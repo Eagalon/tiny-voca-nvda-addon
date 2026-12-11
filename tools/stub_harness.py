@@ -376,7 +376,7 @@ def run():
 
 		check(
 			"catalog ids",
-			{"tiny-voca", "tiny-voca-english", "micro-voca-english", "tiny-voca-ptbr", "tiny-voca-turkish", "tiny-voca-arabic", "tiny-voca-zh", "tiny-voca-vi", "tiny-voca-persian"}
+			{"tiny-voca", "tiny-voca-english", "micro-voca-english", "tiny-voca-ptbr", "tiny-voca-turkish", "tiny-voca-arabic", "tiny-voca-zh", "tiny-voca-vi", "tiny-voca-persian", "tiny-voca-indic-30m"}
 			<= {pack["id"] for pack in registry.models()},
 		)
 		for modelId in ("tiny-voca-english", "micro-voca-english"):
@@ -549,6 +549,33 @@ def run():
 			persian.terminate()
 		else:
 			print("SKIP Persian test: .payload/packs/tiny-voca-persian is absent")
+
+		# --- Indic 30M native C++/GGUF engine --------------------------
+		indicSource = os.path.join(ROOT, ".payload", "packs", "tiny-voca-indic-30m")
+		if os.path.isdir(indicSource):
+			installPack("tiny-voca-indic-30m")
+			config.conf["tinyVocaTts"]["model"] = "tiny-voca-indic-30m"
+			indic = tinyVocaTts.SynthDriver()
+			indicPlayer = WavePlayer.instances[-1]
+			check(
+				"indic voices",
+				set(indic._get_availableVoices())
+				== {
+					"hi-IN:hi_f", "bn-IN:bn_f", "ur-PK:ur_f", "or-IN:or_f",
+					"ta-IN:ta_f", "kn-IN:kn_f", "te-IN:te_f", "ml-IN:ml_f",
+					"sa-IN:sa_f", "sd-PK:sd_f", "mni-IN:mni_f", "pa-IN:pa_f",
+					"mr-IN:mr_f", "gu-IN:gu_f",
+				},
+				str(list(indic._get_availableVoices())),
+			)
+			indicPlayer.feeds.clear()
+			synthDoneSpeaking.events.clear()
+			indic.speak(["வணக்கம், எப்படி இருக்கிறீர்கள்?"])
+			check("indic done", waitFor(lambda: len(synthDoneSpeaking.events) == 1, 60.0))
+			check("indic audio", sum(len(feed) for feed in indicPlayer.feeds) > 10000)
+			indic.terminate()
+		else:
+			print("SKIP Indic test: .payload/packs/tiny-voca-indic-30m is absent")
 
 		config.conf["tinyVocaTts"]["model"] = "does-not-exist"
 		check("fallback", registry.activePack()["id"] == "tiny-voca")

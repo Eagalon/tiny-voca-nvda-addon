@@ -129,3 +129,15 @@ class Phonemizer:
 		"""Text -> ``(ids, stress)`` for the standard tiny-voca graph."""
 		raw = self.phonemizeRaw(text)
 		return raw.ids, raw.stress
+
+	def normalize(self, text, language=None):
+		"""Normalize numbers/dates for a front end that only normalizes.
+
+		The Indic pack sends text to a native engine whose C++ front end does
+		the phonemes; only the model's Python normalizer is needed here.
+		"""
+		if self._module is not None:
+			function = getattr(self._module, "normalize", None)
+			if function is not None:
+				return function(text, language)
+		return text

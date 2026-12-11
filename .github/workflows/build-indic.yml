@@ -1,0 +1,26 @@
+name: Build Indic native engine
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install build helpers
+        run: py -m pip install --quiet ninja espeakng-loader==0.2.4
+      - name: Fetch source and build
+        run: py tools/build_indic.py
+      - name: Smoke test Hindi
+        run: |
+          $exe = ".payload/indic/cpp/build/tts_m14.exe"
+          & $exe --model ".payload/indic/model.gguf" --voice hi_f --text "नमस्ते, आप कैसे हैं?" --out "$env:RUNNER_TEMP\hi.wav"
+          if (-not (Test-Path "$env:RUNNER_TEMP\hi.wav")) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts_m14-win-x64
+          path: dist/tts_m14.exe

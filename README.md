@@ -24,6 +24,7 @@ downloadable from the add-on's settings panel:
 | tiny-voca 中文 (`songLucasXXX/tiny-voca-zh`) | Mandarin Chinese | 4.5M | 2 | 21.4 MB |
 | tiny-voca Tiếng Việt (`datmt24/tiny-voca-vi`) | Vietnamese | 4.77M | 3 | 14.3 MB |
 | tiny-voca فارسی (`oddadmix/tiny-voca-persian`) | Persian | 4.6M | 2 | 21.4 MB |
+| tiny-voca Indic (`RL10x/tiny-voca-indic-30m`) | 14 Indic languages | 29.5M | 14 | ~43 MB |
 
 Downloaded packs are stored in `%APPDATA%\nvda\tinyVocaTts\models`; every file
 is pinned by size and SHA256 in `models.json`.
@@ -40,13 +41,15 @@ Front ends per language:
   (downloaded with the pack; includes its English lexicon for loanwords).
 - Persian: eSpeak NG's Persian voice (bundled), mapped to the model's 41-symbol
   inventory. The upstream ByT5 G2P is not shipped.
+- Indic 30M: the model's native C++/GGUF engine (`tts_m14.exe`), with its m22
+  front end and the model's Python number/date normalizer. The driver starts
+  the engine as a local server and sends normalized sentences to `/speak`.
 
-Not included: Hindi (the 5M checkpoint uses a perbin vocoder with complex
-STFT/ISTFT and has no ONNX export) and the multilingual Indic 30M model
-(GGUF/PyTorch only, with a C++/WASM m22 front end). The Egyptian Arabic and
-Arabic code-switching variants need a forked eSpeak build or a CATT+dizione
-pipeline. Other Arabic sizes (micro/nano/Saudi) share the Arabic front end and
-can be added to the catalog later.
+The smaller Hindi 5M model is not included; the 30M pack's `hi_f` covers Hindi
+along with the other 13 Indic voices. The Egyptian Arabic and Arabic
+code-switching variants need a forked eSpeak build or a CATT+dizione pipeline.
+Other Arabic sizes (micro/nano/Saudi) share the Arabic front end and can be
+added to the catalog later.
 
 ## Build
 
@@ -55,9 +58,11 @@ The build host needs CPython 3.13 on Windows x64, matching NVDA 2026.x.
 ```powershell
 py -3.13 tools/fetch_model.py      # bundled ONNX graph, config and phonemizer
 py -3.13 tools/fetch_dizione.py    # vendored dizione source
-py -3.13 tools/fetch_libs.py       # numpy, onnxruntime, eSpeak, Chinese front-end deps
+py -3.13 tools/fetch_libs.py       # numpy, onnxruntime, eSpeak, Chinese/Indic front-end deps
+py -3.13 tools/fetch_indic.py      # Indic 30M C++ source, q8 GGUF, licenses, normalizer
+py -3.13 tools/build_indic.py      # tts_m14.exe (Visual Studio 2022 + CMake + Ninja)
 py -3.13 tools/make_manifest.py    # render addon/manifest.ini
-py -3.13 tools/package.py          # build dist/tinyVocaTts-1.3.0.nvda-addon
+py -3.13 tools/package.py          # build dist/tinyVocaTts-1.4.0.nvda-addon
 ```
 
 The model and runtime payloads are gitignored; the fetch scripts reproduce
@@ -75,6 +80,12 @@ model's exporter with the `voicing_gate` path added. Copy it over
 `tiny-voca-persian.json` to the release. The Vietnamese model is published on
 Hugging Face, so it needs no export.
 
+The Indic 30M pack uses the model's own C++/GGUF engine instead of an ONNX
+graph. `tools/build_indic.py` builds `tts_m14.exe` with the static MSVC runtime
+and without OpenMP; `tools/fetch_indic.py` fetches the pinned source and the
+39.3 MB q8 GGUF. Attach `tts_m14.exe` to the release; the GGUF, config and
+licenses come from Hugging Face, and the normalizer comes from this repository.
+
 ## Validate
 
 ```powershell
@@ -88,9 +99,10 @@ py -3.13 tools/package.py                     # package structure assertions
 ```
 
 `stub_harness.py` drives the real driver through English (bundled + two packs),
-Brazilian Portuguese, Turkish, Arabic (CATT), Chinese, Vietnamese and Persian,
-including voice switching, indexes, break pauses, cancellation, lazy model
-switching and the bundled fallback. It does not need a live NVDA.
+Brazilian Portuguese, Turkish, Arabic (CATT), Chinese, Vietnamese, Persian and
+Indic (the native `tts_m14.exe`), including voice switching, indexes, break
+pauses, cancellation, lazy model switching and the bundled fallback. It does
+not need a live NVDA.
 
 ## Layout
 
@@ -105,6 +117,7 @@ addon/
   synthDrivers/tinyVocaTts/
     __init__.py                    SynthDriver: queue, worker, chunking
     engine.py                      ONNX session and audio shaping
+    indic.py                       native tts_m14.exe server bridge
     g2p.py                         dizione and per-pack front-end loader
     catalog.py                     voices, from the pack's own metadata
     registry.py                    model catalog, paths, installed detection
@@ -112,16 +125,20 @@ addon/
     text.py                        language-aware sentence splitting
     dizione/                       vendored dizione (Apache-2.0)
     model/                         bundled model.onnx, config.json, phonemizer
-    libs/                          numpy, onnxruntime, espeakng_loader, Chinese deps
+    libs/                          numpy, onnxruntime, espeakng_loader, Chinese/Indic deps
 frontends/arabic/                  patched Arabic/CATT files used by the pack
 frontends/persian/                 Persian eSpeak front end and exporter
 frontends/vietnamese/              Vietnamese config used by the pack
+frontends/indic/                   Indic number/date normalizer
+.github/workflows/build-indic.yml  builds tts_m14.exe on windows-latest
 buildVars.py
 manifest.ini.tpl
 tools/
   fetch_model.py
   fetch_dizione.py
   fetch_libs.py
+  fetch_indic.py
+  build_indic.py
   export_zh.py
   export_fa.py
   make_manifest.py
@@ -165,6 +182,14 @@ tools/
   set `gain` (Persian uses 3.0) to lift a quiet export.
 - The settings panel checks GitHub releases on a worker thread and compares the
   latest tag with the installed version; it never blocks NVDA.
+- Indic packs set `engine: "indic"`. The driver starts `tts_m14.exe --serve`
+  on a free 127.0.0.1 port, posts normalized text to `/speak`, and converts the
+  16-bit WAV to float32. The 30M model spans 14 languages, so each voice carries
+  its own `language` tag in `models.json`; the pack's default is `hi-IN`.
+- The Indic executable is built with the static MSVC runtime and without
+  OpenMP, so it needs no VC++ redistributable. eSpeak NG is passed to it from
+  the add-on's `libs/espeakng_loader`. Pitch is not exposed by the native
+  engine, so that pack ignores the Pitch slider.
 
 ## Not verified
 
@@ -184,3 +209,7 @@ their own licenses; see `THIRD_PARTY_NOTICES.md`.
 The Vietnamese model and G2P are Apache-2.0; its English lexicon is derived from
 CMUdict (BSD-style). The Persian model is Apache-2.0; its eSpeak front end uses
 the bundled eSpeak NG (GPL-3.0). The upstream Persian ByT5 G2P is not shipped.
+
+The Indic 30M model and its `tts_m14.exe` engine are Apache-2.0; the engine
+statically links ggml and cpp-httplib (MIT). Its normalizer is Apache-2.0 and
+uses `indic-numtowords` (MIT). eSpeak NG remains GPL-3.0.

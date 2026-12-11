@@ -77,6 +77,7 @@ with _bundledLibs():
 
 from . import catalog as catalogModule  # noqa: E402
 from . import engine as engineModule  # noqa: E402
+from . import indic as indicModule  # noqa: E402
 from . import g2p as g2pModule  # noqa: E402
 from . import registry as registryModule  # noqa: E402
 from . import text as textModule  # noqa: E402
@@ -86,6 +87,13 @@ def _modelPresent():
 	try:
 		pack = registryModule.activePack()
 		directory = registryModule.packDir(pack)
+		if pack.get("engine") == "indic":
+			return (
+				os.path.isfile(os.path.join(directory, "tts_m14.exe"))
+				and os.path.isfile(
+					os.path.join(directory, pack.get("gguf", "tts_indic_30m_q8_0.gguf"))
+				)
+			)
 		return (
 			os.path.isfile(os.path.join(directory, "model.onnx"))
 			and os.path.isfile(os.path.join(registryModule.phonemizerDir(), "lexicon.tsv"))
@@ -167,7 +175,11 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		if pack is None:
 			pack = registryModule.activePack()
 		directory = registryModule.packDir(pack)
-		engine = engineModule.Engine(directory)
+		engineType = pack.get("engine", "tiny-voca")
+		if engineType == "indic":
+			engine = indicModule.IndicEngine(directory, pack)
+		else:
+			engine = engineModule.Engine(directory)
 		catalog = catalogModule.Catalog(directory, pack)
 		previous = self._voice
 		voice = catalog.voiceForName(previous.name) if previous is not None else None
@@ -191,7 +203,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		self._configuredId = registryModule.activeId()
 		self._pack = pack
 		self._language = registryModule.language(pack)
-		self._engineType = pack.get("engine", "tiny-voca")
+		self._engineType = engineType
 		self._packGain = max(0.0, float(pack.get("gain", 1.0) or 1.0))
 		self._phonemizer = None
 		if oldEngine is not None and oldEngine is not engine:
@@ -384,7 +396,7 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 				continue
 			_say, segment, offset = action
 			for sentence, relative in textModule.sentences(
-				textModule.finished(segment, self._language), self._language
+				textModule.finished(segment, voice.language), voice.language
 			):
 				self._read(
 					sentence,
@@ -409,6 +421,9 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		synthDoneSpeaking.notify(synth=self)
 
 	def _read(self, piece, offset, generation, voice, speed, pitchShift, gain, pending, state):
+		if self._engineType == "indic":
+			self._readIndic(piece, offset, generation, voice, speed, pitchShift, gain, pending, state)
+			return
 		if not piece.strip():
 			return
 		try:
@@ -454,6 +469,31 @@ class SynthDriver(synthDriverHandler.SynthDriver):
 		if self._cancelled(generation):
 			return
 
+		limit = offset + len(piece)
+		while pending and pending[0][0] < limit:
+			synthIndexReached.notify(synth=self, index=pending.pop(0)[1])
+		self._feedChunk(audio, gain * self._packGain, state)
+
+	def _readIndic(self, piece, offset, generation, voice, speed, pitchShift, gain, pending, state):
+		if not piece.strip():
+			return
+		text = piece
+		try:
+			if self._phonemizer is None:
+				self._ensurePhonemizer()
+			text = self._phonemizer.normalize(piece, voice.language)
+		except Exception:
+			log.error("tiny-voca: could not normalize %r" % (piece,), exc_info=True)
+		if self._cancelled(generation):
+			return
+		style = (self._pack or {}).get("style", "neutral")
+		try:
+			audio = self._engine.synthesize(text, voice.name, style, speed, 0)
+		except Exception:
+			log.error("tiny-voca: Indic synthesis failed for %r" % (piece,), exc_info=True)
+			return
+		if self._cancelled(generation):
+			return
 		limit = offset + len(piece)
 		while pending and pending[0][0] < limit:
 			synthIndexReached.notify(synth=self, index=pending.pop(0)[1])

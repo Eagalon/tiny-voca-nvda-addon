@@ -758,6 +758,175 @@
 			],
 			"license": "Apache-2.0",
 			"source": "https://huggingface.co/oddadmix/tiny-voca-persian"
+		},
+		{
+			"id": "tiny-voca-indic-30m",
+			"language": "hi-IN",
+			"engine": "indic",
+			"frontend": {
+				"type": "indic",
+				"module": "text"
+			},
+			"gguf": "tts_indic_30m_q8_0.gguf",
+			"style": "neutral",
+			"name": "tiny-voca Indic",
+			"summary": "14 Indic voices, 8 styles",
+			"description": "A 30M-parameter multilingual Indic model with 14 female voices (Hindi, Bengali, Urdu, Odia, Tamil, Kannada, Telugu, Malayalam, Sanskrit, Sindhi, Manipuri, Punjabi, Marathi and Gujarati) and 8 styles, running the model's native C++/GGUF engine.",
+			"bundled": false,
+			"repo": "RL10x/tiny-voca-indic-30m",
+			"files": [
+				{
+					"path": "LICENSE",
+					"name": "LICENSE",
+					"size": 11358,
+					"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+					"url": "https://huggingface.co/RL10x/tiny-voca-indic-30m/resolve/main/LICENSE"
+				},
+				{
+					"path": "NOTICE",
+					"name": "NOTICE",
+					"size": 2527,
+					"sha256": "4c072a2780defa0088f72ef8a21a5053539b40486d1f75acfa49c2603cb02aa0",
+					"url": "https://huggingface.co/RL10x/tiny-voca-indic-30m/resolve/main/NOTICE"
+				},
+				{
+					"path": "config.json",
+					"name": "config.json",
+					"size": 1890,
+					"sha256": "6dbaa55828658f4c36b53184bbe9f14d7cd8c23074b45eb6f601171766aa522d",
+					"url": "https://huggingface.co/RL10x/tiny-voca-indic-30m/resolve/main/models/config.json"
+				},
+				{
+					"path": "frontend/indic_text/__init__.py",
+					"name": "frontend/indic_text/__init__.py",
+					"size": 371,
+					"sha256": "f6a8b109696035c7a9f31d24d0947a0d7a866142758596ca3fe4bc8748134614",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.4.0/frontends/indic/indic_text/__init__.py"
+				},
+				{
+					"path": "frontend/indic_text/normalize_hi.py",
+					"name": "frontend/indic_text/normalize_hi.py",
+					"size": 22455,
+					"sha256": "2118cf1c0d36876c693581f617f533ef3ce25b878527357388d25202a7e18b89",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.4.0/frontends/indic/indic_text/normalize_hi.py"
+				},
+				{
+					"path": "frontend/indic_text/normalize_indic.py",
+					"name": "frontend/indic_text/normalize_indic.py",
+					"size": 12893,
+					"sha256": "da7fb34d470aafd6eb2ffd747259944e215ec321dc97884856a04fa9a50697cb",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.4.0/frontends/indic/indic_text/normalize_indic.py"
+				},
+				{
+					"path": "frontend/indic_text/respell_hi.tsv",
+					"name": "frontend/indic_text/respell_hi.tsv",
+					"size": 74440,
+					"sha256": "c3f766300a725c589c5c417b58c6d6eb053b0a4b7a5f576501e21a62da4ca218",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.4.0/frontends/indic/indic_text/respell_hi.tsv"
+				},
+				{
+					"path": "frontend/indic_text/text_norm.py",
+					"name": "frontend/indic_text/text_norm.py",
+					"size": 4749,
+					"sha256": "1ce3fe39292d29943c0de5b72faa0b8b028e0319dac8e08b26a9e16d08205412",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.4.0/frontends/indic/indic_text/text_norm.py"
+				},
+				{
+					"path": "frontend/text.py",
+					"name": "frontend/text.py",
+					"size": 377,
+					"sha256": "3b84c513b25085251244a78ab594d515ba3302ab3ebbc2b1ee3eb31078d71d44",
+					"url": "https://raw.githubusercontent.com/Eagalon/tiny-voca-nvda-addon/v1.4.0/frontends/indic/text.py"
+				},
+				{
+					"path": "tts_indic_30m_q8_0.gguf",
+					"name": "tts_indic_30m_q8_0.gguf",
+					"size": 39333408,
+					"sha256": "87a9b43251a04e85cd731d8e8c9e91e6c0e6a323cac409b96a83b614507019a9",
+					"url": "https://huggingface.co/RL10x/tiny-voca-indic-30m/resolve/main/models/tts_indic_30m_q8_0.gguf"
+				},
+				{
+					"path": "tts_m14.exe",
+					"name": "tts_m14.exe",
+					"size": 3308032,
+					"sha256": "ef32beaa50a9c75aec8f43879173cc26c9f76f7e379e43820baad5ac7209caa1",
+					"url": "https://github.com/Eagalon/tiny-voca-nvda-addon/releases/download/v1.4.0/tts_m14.exe"
+				}
+			],
+			"voices": [
+				{
+					"key": "hi_f",
+					"label": "Female",
+					"language": "hi-IN"
+				},
+				{
+					"key": "bn_f",
+					"label": "Female",
+					"language": "bn-IN"
+				},
+				{
+					"key": "ur_f",
+					"label": "Female",
+					"language": "ur-PK"
+				},
+				{
+					"key": "or_f",
+					"label": "Female",
+					"language": "or-IN"
+				},
+				{
+					"key": "ta_f",
+					"label": "Female",
+					"language": "ta-IN"
+				},
+				{
+					"key": "kn_f",
+					"label": "Female",
+					"language": "kn-IN"
+				},
+				{
+					"key": "te_f",
+					"label": "Female",
+					"language": "te-IN"
+				},
+				{
+					"key": "ml_f",
+					"label": "Female",
+					"language": "ml-IN"
+				},
+				{
+					"key": "sa_f",
+					"label": "Female",
+					"language": "sa-IN"
+				},
+				{
+					"key": "sd_f",
+					"label": "Female",
+					"language": "sd-PK"
+				},
+				{
+					"key": "mni_f",
+					"label": "Female",
+					"language": "mni-IN"
+				},
+				{
+					"key": "pa_f",
+					"label": "Female",
+					"language": "pa-IN"
+				},
+				{
+					"key": "mr_f",
+					"label": "Female",
+					"language": "mr-IN"
+				},
+				{
+					"key": "gu_f",
+					"label": "Female",
+					"language": "gu-IN"
+				}
+			],
+			"license": "Apache-2.0",
+			"source": "https://huggingface.co/RL10x/tiny-voca-indic-30m"
 		}
 	]
 }

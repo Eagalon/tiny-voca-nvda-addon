@@ -26,10 +26,10 @@ _CLOSING = "\"'”’)]»"
 #: Sentence ends used outside English. The lookbehind keeps the mark with the
 #: sentence it closes; ``\s*`` also splits Chinese and Japanese text, which has
 #: no spaces after punctuation.
-_ANY_SENTENCE_END = re.compile(r"(?<=[.!?…؟۔。！？])\s*")
+_ANY_SENTENCE_END = re.compile(r"(?<=[.!?…؟۔。！？\u0964\u0965])\s*")
 #: Clause ends used outside English, including Arabic and CJK commas.
 _ANY_CLAUSE_END = re.compile(r"(?<=[;:,،؛：，、])\s*")
-_MARK_END = re.compile(r"[.!?…؟۔。！？,;:،؛：，、]\s*$")
+_MARK_END = re.compile(r"[.!?…؟۔。！？\u0964\u0965,;:،؛：，、]\s*$")
 _WORD = re.compile(r"[\w\u0600-\u06ff\u4e00-\u9fff]")
 
 

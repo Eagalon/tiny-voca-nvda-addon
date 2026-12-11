@@ -27,6 +27,7 @@ NUMPY = "numpy==2.5.5"
 ONNXRUNTIME = "onnxruntime==1.32.0"
 ESPEAK = "espeakng-loader==0.2.4"
 CHINESE = ("cn2an==0.5.24", "jieba==0.42.1", "pypinyin==0.55.0")
+INDIC = ("indic-numtowords==1.1.0",)
 
 #: Top-level directories each wheel contributes to libs/.
 PACKAGES = {
@@ -115,10 +116,10 @@ def unpack(wheels):
 	# Chinese front-end dependencies: pure Python, installed for the host.
 	os.makedirs(PY_TARGET, exist_ok=True)
 	subprocess.run(
-		[sys.executable, "-m", "pip", "install", "--quiet", "--target", PY_TARGET] + list(CHINESE),
+		[sys.executable, "-m", "pip", "install", "--quiet", "--target", PY_TARGET] + list(CHINESE) + list(INDIC),
 		check=True,
 	)
-	for package in ("cn2an", "proces", "pypinyin"):
+	for package in ("cn2an", "proces", "pypinyin", "indic_numtowords"):
 		source = os.path.join(PY_TARGET, package)
 		target = os.path.join(LIBS_DIR, package)
 		if os.path.isdir(target):
@@ -142,7 +143,7 @@ def unpack(wheels):
 	)
 
 	# Copy any licences the pure-Python packages ship.
-	for package in ("cn2an", "jieba", "pypinyin"):
+	for package in ("cn2an", "jieba", "pypinyin", "indic-numtowords"):
 		for entry in os.listdir(PY_TARGET):
 			if entry.startswith(package + "-") and entry.endswith(".dist-info"):
 				for name in os.listdir(os.path.join(PY_TARGET, entry)):
@@ -152,12 +153,18 @@ def unpack(wheels):
 							source,
 							os.path.join(LIBS_DIR, "%s-%s" % (package, name)),
 						)
+	# indic-numtowords 1.1.0 keeps its MIT text under licenses/.
+	for entry in os.listdir(PY_TARGET):
+		if entry.startswith("indic_numtowords-") and entry.endswith(".dist-info"):
+			source = os.path.join(PY_TARGET, entry, "licenses", "LICENSE")
+			if os.path.isfile(source):
+				shutil.copyfile(source, os.path.join(LIBS_DIR, "indic-numtowords-LICENSE.txt"))
 
 
 def verify():
 	code = (
 		"import sys; sys.path.insert(0, r'%s'); "
-		"import numpy, onnxruntime, espeakng_loader, cn2an, jieba, pypinyin; "
+		"import numpy, onnxruntime, espeakng_loader, cn2an, jieba, pypinyin, indic_numtowords; "
 		"print('numpy', numpy.__version__); print('onnxruntime', onnxruntime.__version__); "
 		"print('jieba', jieba.__version__)"
 	) % LIBS_DIR

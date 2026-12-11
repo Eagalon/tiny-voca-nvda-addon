@@ -52,6 +52,7 @@ def verify(path):
 			"manifest.ini",
 			"synthDrivers/tinyVocaTts/__init__.py",
 			"synthDrivers/tinyVocaTts/engine.py",
+			"synthDrivers/tinyVocaTts/indic.py",
 			"synthDrivers/tinyVocaTts/registry.py",
 			"synthDrivers/tinyVocaTts/models.json",
 			"synthDrivers/tinyVocaTts/model/model.onnx",

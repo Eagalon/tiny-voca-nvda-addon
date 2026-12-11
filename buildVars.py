@@ -10,10 +10,10 @@ addon_info = {
 	"addon_description": (
 		"A small, fully local text-to-speech add-on for the tiny-voca model "
 		"family, with downloadable English, Brazilian Portuguese, Turkish, "
-		"Modern Standard Arabic, Mandarin Chinese, Vietnamese and Persian "
-		"model packs."
+		"Modern Standard Arabic, Mandarin Chinese, Vietnamese, Persian and "
+		"Indic model packs."
 	),
-	"addon_version": "1.3.0",
+	"addon_version": "1.4.0",
 	"addon_author": "eagalon <eagalonvoidkeeper@gmail.com>",
 	"addon_url": "https://github.com/Eagalon/tiny-voca-nvda-addon",
 	"addon_docFileName": "readme.html",
